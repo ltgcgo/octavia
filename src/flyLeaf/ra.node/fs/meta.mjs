@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { SymbolAsyncReady } from "../../common/constant/system.mjs";
 import {
 	LeafDirEntry,
 	LeafFileInfo
@@ -28,7 +29,9 @@ export async function mkdir(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function open(path, options) {
-	return new LeafFsFile(path, options);
+	const handle = new LeafFsFile(path, options);
+	await handle[SymbolAsyncReady];
+	return handle;
 };
 
 export async function *readDir(path) {

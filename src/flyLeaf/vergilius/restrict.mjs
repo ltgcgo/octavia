@@ -121,6 +121,13 @@ if (globalThis.Bun) {
 		return errorStackReceiver.stack;
 	};*/
 	stackTraceSplit = 1; // Bun requires 1 stack beneath the origin, anything beyond is external.
+} else if (globalThis.Ant) {
+	getStackTrace = function () {
+		oldCaptureStackTrace(errorStackReceiver);
+		return errorStackReceiver.stack;
+	};
+	stackTraceStart = 2;
+	stackTraceSplit = 2;
 };
 /** @param {Function} root */
 const isInternal = function (root) {

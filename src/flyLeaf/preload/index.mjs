@@ -8,7 +8,8 @@ import { _leaf_copyTo_ } from "../common/util/overlay.mjs";
 import * as LeafPolyfills from "../vergilius/ponyfill/leaf.mjs";
 import { getPrintInternal, getPrintTrace } from "../vergilius/config.mjs";
 
-export default async function loadGlobal(Leaf) {
+export default async function loadGlobal(LeafInstance) {
+	const Leaf = _leaf_copyTo_(new (class Leaf {})(), LeafInstance);
 	if (!globalThis.self) globalThis.self = globalThis;
 	if (!self.window) self.window = self;
 
@@ -45,12 +46,12 @@ export default async function loadGlobal(Leaf) {
 
 	const oldGlobal = globalThis;
 	init(oldGlobal.Deno);
+	const oldDeno = self.Deno;
 	if (printTrace > 0 || getPrintInternal()) {
 		if (printTrace > 0) {
 			console.debug(`[\x1b[1;37mFly Leaf\x1b[0m] Adjusting globals...`);
 		};
 		// So Deno/Ende makes the global "Deno" property read-only huh... Not anymore!
-		const oldDeno = self.Deno;
 		delete self.Deno;
 		self.Deno = wrapProxies(oldDeno, ["Deno"], {
 			sniffOnly: true
@@ -70,6 +71,12 @@ export default async function loadGlobal(Leaf) {
 	Leaf._leaf_web_clearTimeout_ && (oldGlobal.clearTimeout = Leaf._leaf_web_clearTimeout_);
 	Leaf._leaf_web_setInterval_ && (oldGlobal.setInterval = Leaf._leaf_web_setInterval_);
 	Leaf._leaf_web_setTimeout_ && (oldGlobal.setTimeout = Leaf._leaf_web_setTimeout_);
+
+	delete Leaf._leaf_overlay_;
+	delete Leaf._leaf_web_clearInterval_;
+	delete Leaf._leaf_web_clearTimeout_;
+	delete Leaf._leaf_web_setInterval_;
+	delete Leaf._leaf_web_setTimeout_;
 
 	if (printTrace > 3) {
 		for (const key of [

@@ -5,10 +5,10 @@
 "use strict";
 
 export * from "../common/constant/index.mjs";
-export * from "./version.mjs";
-export * from "./buildInfo.mjs";
+export * from "../ra.ant/version.mjs";
+export * from "../ra.ant/buildInfo.mjs";
 export * from "../rt.node/permission/index.mjs";
-export * from "../rt.node/env/index.mjs";
+export * from "../ra.node/env/index.mjs";
 export * from "../rt.node/io/index.mjs";
 export * from "../rt.node/fs/index.mjs";
 export * from "../rt.node/process/index.mjs";

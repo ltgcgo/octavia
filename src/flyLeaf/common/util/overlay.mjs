@@ -15,9 +15,39 @@ const LeafCopiedView = class LeafCopiedView {};
 * @returns {T} */
 export function _leaf_copyTo_(target, source, overwrite = false) {
 	for (const key in source) {
-		const oldValue = target[key];
-		if (overwrite || (!Object.hasOwn(target, key) && oldValue == null)) {
-			target[key] = source[key];
+		const descriptor = Object.getOwnPropertyDescriptor(source, key);
+		if (descriptor != null) {
+			if (
+				overwrite ||
+				(
+					Object.getOwnPropertyDescriptor(target, key) == null &&
+					target[key] == null
+				)
+			) {
+				const {
+					writable,
+					value,
+					get,
+					set
+				} = descriptor;
+				const newProps = typeof (get ?? set) === "function" ? {
+					configurable: true,
+					enumerable: true,
+					get,
+					set
+				}: {
+					configurable: true,
+					enumerable: true,
+					writable,
+					value
+				};
+				Object.defineProperty(target, key, newProps);
+			};
+		} else {
+			const oldValue = target[key];
+			if (overwrite || (!Object.hasOwn(target, key) && oldValue == null)) {
+				target[key] = source[key];
+			};
 		};
 	};
 	return target;

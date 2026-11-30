@@ -4,7 +4,8 @@
 
 "use strict";
 
-//import { LeafFsFile } from "./handle.mjs";
+import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
 	getTempPath
@@ -41,11 +42,13 @@ export async function copyFile(sourcePath, targetPath) {
 };
 
 export async function create(path) {
-	return new LeafFsFile(path, {
+	const handle = new LeafFsFile(path, {
 		"write": true,
 		"create": true,
 		"truncate": true
 	});
+	await handle[SymbolAsyncReady];
+	return handle;
 };
 
 export async function link(sourcePath, targetPath) {
