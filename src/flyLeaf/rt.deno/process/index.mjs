@@ -6,15 +6,7 @@
 
 const Deno = self.Deno ?? self.Ende;
 
-export const ChildProcess = Deno.ChildProcess;
-export const LeafChildProcess = ChildProcess;
-export const Command = Deno.Command;
-export const LeafCommand = Command;
-
-export const kill = Deno.kill;
-export const spawn = Deno.spawn;
-export const spawnAndWait = Deno.spawnAndWait;
-export const spawnAndWaitSync = Deno.spawnAndWaitSync;
+export * from "../../ra.deno/process/index.mjs";
 
 // Polyfill not yet implemented.
 export const run = Deno.run ?? function run() {

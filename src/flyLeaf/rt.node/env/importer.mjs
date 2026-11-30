@@ -16,7 +16,8 @@
 	"node:util": typeof import("node:util")
 }} NodeModulesMap */
 
-/** @template {keyof NodeModulesMap} T
+/** Silent asynchronous import for tree-shaking friendliness.
+* @template {keyof NodeModulesMap} T
 * @param {T} specifier
 * @returns {Promise<NodeModulesMap[T]|undefined>} */
 export async function importNodeModule(specifier) {

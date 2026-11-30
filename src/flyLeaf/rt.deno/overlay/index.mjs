@@ -4,15 +4,6 @@
 
 "use strict";
 
-/** @type {PropertyDescriptor} */
-export const exitCode = {
-	"enumerable": true,
-	"configurable": false,
-	"get": () => {
-		return Deno.exitCode;
-	},
-	/** @param {number} exitCode */
-	"set": (exitCode) => {
-		Deno.exitCode = exitCode;
-	}
-};
+export {
+	exitCode
+} from "../../ra.deno/overlay/index.mjs";

@@ -6,7 +6,7 @@
 
 import LeafBuildInfo from "../../common/class/buildInfo.mjs";
 
-import { schedulePool } from "../whatwg/shared.mjs";
+import { schedulePool } from "../../rt.deno/whatwg/shared.mjs";
 
 const Deno = self.Deno ?? self.Ende;
 

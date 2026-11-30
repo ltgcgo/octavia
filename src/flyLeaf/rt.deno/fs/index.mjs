@@ -4,5 +4,6 @@
 
 "use strict";
 
-export * from "./class.mjs";
+export * from "../../ra.deno/fs/class.mjs";
+export * from "../../ra.deno/fs/method.mjs";
 export * from "./method.mjs";

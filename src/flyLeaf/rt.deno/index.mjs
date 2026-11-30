@@ -4,14 +4,14 @@
 
 "use strict";
 
-export * from "./constant/index.mjs";
-export * from "./version.mjs";
-export * from "./error/index.mjs";
-export * from "./permission/index.mjs";
-export * from "./env/index.mjs";
+export * from "../ra.deno/constant/index.mjs";
+export * from "../ra.deno/version.mjs";
+export * from "../ra.deno/error/index.mjs";
+export * from "../ra.deno/permission/index.mjs";
+export * from "../ra.deno/env/index.mjs";
 export * from "./fs/index.mjs";
 export * from "./process/index.mjs";
 
-export * from "./whatwg/index.mjs";
+export * from "../ra.deno/whatwg/index.mjs";
 
 export * as _leaf_overlay_ from "./overlay/index.mjs";
