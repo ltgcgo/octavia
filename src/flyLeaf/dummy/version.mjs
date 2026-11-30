@@ -16,12 +16,12 @@
 	console.debug(`LLVM target: ${Deno?.build?.target ?? "Not supplied"}`);
 	console.debug(`--- Execution context ---`);
 	console.debug(`import.meta.main: ${typeof import.meta?.main === "boolean" ? (import.meta.main ? "Supported" : "Incorrectly supported"): "Not supported"}`);
-	console.debug(`Parent process ID: ${Deno?.pid}`);
-	console.debug(`Process ID: ${Deno?.ppid}`);
-	console.debug(`Has colour: ${Deno.noColor ? "No" : "Yes"}`);
-	console.debug(`Arguments: ${Deno.args.length > 0 ? "\"" + Deno?.args?.join("\" \"") + "\"" : "Not supplied"}`);
+	console.debug(`Parent process ID: ${Deno?.pid ?? "Not supplied"}`);
+	console.debug(`Process ID: ${Deno?.ppid ?? "Not supplied"}`);
+	console.debug(`Has colour: ${typeof Deno?.noColor === "boolean" ? (Deno.noColor ? "No" : "Yes") : "Not supplied"}`);
+	console.debug(`Arguments: ${Deno?.args.length > 0 ? "\"" + Deno?.args?.join("\" \"") + "\"" : "Not supplied"}`);
 	console.debug(`Script location: ${Deno?.mainModule ?? "Not supplied"}`);
-	Deno.unrefTimer(setTimeout(() => {
+	Deno?.unrefTimer(setTimeout(() => {
 		console.debug("This line should NEVER be printed.");
 	}, 2000));
 };

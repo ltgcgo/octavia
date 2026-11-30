@@ -85,23 +85,22 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
 - UEP: `NODE_USE_ENV_PROXY`
 
 - [**Ant**](https://antjs.org/): WIP.
-  - Requires a `TextDecoder` polyfill/ponyfill. Will largely be unneeded after Ant 17, when this line will get removed.
-  - Avoid inlining script preloads via importing due to race conditions, use the demonstrated proper `--preload` feature instead.
   - If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
-- [Boa](https://github.com/boa-dev/boa): Investigating.
 - [**Bun**](https://bun.sh/): WIP.
 - [**Deno**](https://deno.land/): Supported.
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
 - Generic browser: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
 - Generic WinterTC: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
-- [Kiesel](https://kiesel.dev/): Investigating.
 - [**Node.js**](https://nodejs.org): WIP.
 - [**Porffor**](https://porffor.dev/): WIP.
-  - Not recommended for validation. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
+  - Not recommended for validation due to upfront AOT costs. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
+  - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
 - [~~a-Shell `JSC`~~](https://github.com/holzschu/a-shell/blob/master/man/man1/jsc.1): Out of scope. Basic FS access, insufficient platform APIs.
+- [~~Boa~~](https://github.com/boa-dev/boa): Out of scope. Not an actual runtime.
 - [~~Javy~~](https://github.com/bytecodealliance/javy): Out of scope. Insufficient platform APIs.
+- [~~Kiesel~~](https://kiesel.dev/): Out of scope. Not an actual runtime.
 - [~~Steve's Den~~](https://github.com/stevefan1999-personal/den): Out of scope. Insufficient documentation, and the `den:*` import scheme is the exact thing Fly Leaf avoids, despite being older than _Ende_.
 
 > As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also tests whether a runtime upholds JS features and their own advertised feature sets.
