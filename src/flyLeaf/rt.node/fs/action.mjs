@@ -8,12 +8,25 @@ import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
 	getTempPath
-} from "./common.mjs";
+} from "../../ra.node/fs/common.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
 
-export * from "../../ra.node/fs/action.mjs";
+export {
+	chmod,
+	chown,
+	copyFile,
+	link,
+	makeTempDir,
+	makeTempFile,
+	remove,
+	rename,
+	symlink,
+	truncate,
+	umask,
+	utime
+} from "../../ra.node/fs/action.mjs";
 
 export function chmodSync(path, mode) {
 	NodeFs.chmodSync(path, mode);
@@ -39,6 +52,13 @@ export function copyFileSync(sourcePath, targetPath) {
 	NodeFs.chmodSync(targetPath, stat.mode);
 };
 
+export async function create(path) {
+	return new LeafFsFile(path, {
+		"write": true,
+		"create": true,
+		"truncate": true
+	});
+};
 export function createSync(path) {
 	return new LeafFsFile(path, {
 		"write": true,

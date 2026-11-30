@@ -7,7 +7,7 @@
 import { toUint8Array } from "../../common/method/transform.mjs";
 import {
 	linuxWriteFlags
-} from "./translate.mjs";
+} from "../../ra.node/fs/translate.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");

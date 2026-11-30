@@ -4,7 +4,7 @@
 
 "use strict";
 
-import { LeafFsFile } from "./handle.mjs";
+//import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
 	getTempPath
@@ -40,13 +40,13 @@ export async function copyFile(sourcePath, targetPath) {
 	await NodeAsyncFs.chmod(targetPath, stat.mode);
 };
 
-export async function create(path) {
+/*export async function create(path) {
 	return new LeafFsFile(path, {
 		"write": true,
 		"create": true,
 		"truncate": true
 	});
-};
+};*/
 
 export async function link(sourcePath, targetPath) {
 	await NodeAsyncFs.link(sourcePath, targetPath);

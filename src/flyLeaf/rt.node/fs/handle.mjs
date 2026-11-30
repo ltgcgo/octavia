@@ -10,7 +10,7 @@ const NodeStream = await importNodeModule("node:stream");
 
 import {
 	linuxOpenFlags
-} from "./translate.mjs";
+} from "../../ra.node/fs/translate.mjs";
 
 export const LeafFsFile = class LeafFsFile {
 	/** @type {boolean} */

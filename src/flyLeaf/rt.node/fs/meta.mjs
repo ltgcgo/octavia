@@ -7,7 +7,7 @@
 import {
 	LeafDirEntry,
 	LeafFileInfo
-} from "./translate.mjs";
+} from "../../ra.node/fs/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
