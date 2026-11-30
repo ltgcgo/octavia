@@ -9,7 +9,8 @@ import {
 	linuxWriteFlags
 } from "./translate.mjs";
 
-import * as NodeFs from "node:fs";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */

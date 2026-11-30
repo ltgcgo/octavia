@@ -10,8 +10,9 @@ import {
 
 import { isolateSignals } from "../../common/method/io.mjs";
 
-import NodeFs from "node:fs";
-import NodeStream from "node:stream";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
+const NodeStream = await importNodeModule("node:stream");
 
 export class LeafStandardSink {
 	#closed = false;

@@ -17,10 +17,11 @@ import { fromDenoModern } from "./translate.mjs";
 import { env } from "../env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
 
-import NodeChildProcess from "node:child_process";
-import NodeFs from "node:fs";
-import NodeProcess from "node:process";
-import NodeStream from "node:stream";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeChildProcess = await importNodeModule("node:child_process");
+const NodeFs = await importNodeModule("node:fs");
+const NodeProcess = await importNodeModule("node:process");
+const NodeStream = await importNodeModule("node:stream");
 
 let NodeStreamConsumers;
 try {

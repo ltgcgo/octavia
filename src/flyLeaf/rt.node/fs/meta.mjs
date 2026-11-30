@@ -10,9 +10,11 @@ import {
 } from "./translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 
-import {Readable as NodeReadable} from "node:stream";
-import * as NodeFs from "node:fs";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
+const NodeStream = await importNodeModule("node:stream");
+const NodeReadable = NodeStream.Readable;
 
 export async function lstat(path) {
 	return new LeafFileInfo(await NodeAsyncFs.lstat(path, {

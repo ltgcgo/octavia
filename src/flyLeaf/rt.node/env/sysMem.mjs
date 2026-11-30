@@ -14,10 +14,11 @@ import {
 	LeafSystemMemoryInfo
 } from "../../common/class/systemInfo.mjs";
 
-import NodeChildProcess from "node:child_process";
-import NodeFs from "node:fs";
-import NodeOs from "node:os";
-import NodeProcess from "node:process";
+import { importNodeModule } from "./importer.mjs";
+const NodeChildProcess = await importNodeModule("node:child_process");
+const NodeFs = await importNodeModule("node:fs");
+const NodeOs = await importNodeModule("node:os");
+const NodeProcess = await importNodeModule("node:process");
 
 export function systemMemoryInfo() {
 	const sysMemInfo = new LeafSystemMemoryInfo(

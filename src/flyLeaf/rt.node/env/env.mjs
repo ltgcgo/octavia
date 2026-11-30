@@ -7,9 +7,10 @@
 import {
 	LeafEnvSnapshot
 } from "../../common/class/systemInfo.mjs";
-
-import NodeProcess from "node:process";
 import { assertString } from "../../common/util/typeGuard.mjs";
+
+import { importNodeModule } from "./importer.mjs";
+const NodeProcess = await importNodeModule("node:process");
 
 const LeafEnv = class LeafEnv {
 	delete(key) {

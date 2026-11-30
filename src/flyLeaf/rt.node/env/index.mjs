@@ -12,11 +12,12 @@ import { allSystemSignals } from "../../common/constant/system.mjs";
 
 import { isCallSiteInternal } from "../../vergilius/restrict.mjs";
 
-import NodeOs from "node:os";
-import NodePath from "node:path";
-import NodeProcess from "node:process";
-import NodeTimers from "node:timers";
-import NodeUrl from "node:url";
+import { importNodeModule } from "./importer.mjs";
+const NodeOs = await importNodeModule("node:os");
+const NodePath = await importNodeModule("node:path");
+const NodeProcess = await importNodeModule("node:process");
+const NodeTimers = await importNodeModule("node:timers");
+const NodeUrl = await importNodeModule("node:url");
 
 export * from "./env.mjs";
 export * from "./sysMem.mjs";

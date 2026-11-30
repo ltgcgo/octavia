@@ -4,7 +4,8 @@
 
 "use strict";
 
-import NodeProcess from "node:process";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeProcess = await importNodeModule("node:process")
 
 let cachedExitCode = 0;
 /** @type {PropertyDescriptor} */

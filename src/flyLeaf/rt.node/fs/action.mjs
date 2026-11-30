@@ -7,11 +7,12 @@
 import { getRandom16 } from "../../common/method/random.mjs";
 import { LeafFsFile } from "./handle.mjs";
 
-import * as NodeFs from "node:fs";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
-import NodeOs from "node:os";
-import NodePath from "node:path";
-import NodeProcess from "node:process";
+const NodeOs = await importNodeModule("node:os");
+const NodePath = await importNodeModule("node:path");
+const NodeProcess = await importNodeModule("node:process");
 
 const failureRetries = 3;
 let umaskCache = NodeProcess.umask(0o000);

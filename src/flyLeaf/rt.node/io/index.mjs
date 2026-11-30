@@ -10,8 +10,9 @@ import {
 	LeafStandardTeleTypeInput
 } from "./stdio.mjs";
 
-import NodeProcess from "node:process";
-import NodeUtil from "node:util";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeProcess = await importNodeModule("node:process");
+const NodeUtil = await importNodeModule("node:util");
 
 export function consoleSize() {
 	if (NodeProcess.stdout?.columns > 0 && NodeProcess.stdout?.rows > 0) {

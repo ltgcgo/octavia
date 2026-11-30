@@ -9,7 +9,8 @@ import {
 	LeafFileInfo as CommonFileInfo
 } from "../../common/class/fsInfo.mjs";
 
-import * as NodeFs from "node:fs";
+import { importNodeModule } from "../env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
 const NodeFsConstant = NodeFs.constants;
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} flags */
