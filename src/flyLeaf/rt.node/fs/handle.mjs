@@ -4,13 +4,13 @@
 
 "use strict";
 
-import { importNodeModule } from "../../ra.node/env/importer.mjs";
-const NodeFs = await importNodeModule("node:fs");
-const NodeStream = await importNodeModule("node:stream");
-
 import {
 	linuxOpenFlags
 } from "../../ra.node/fs/translate.mjs";
+
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
+const NodeStream = await importNodeModule("node:stream");
 
 export const LeafFsFile = class LeafFsFile {
 	/** @type {boolean} */
@@ -42,10 +42,6 @@ export const LeafFsFile = class LeafFsFile {
 			this.#fileDescriptor = undefined;
 		};
 	};
-	close() {
-		this.#closeFd();
-		this.#closed = true;
-	};
 	/** @param {string|URL} path
 	* @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} flags */
 	constructor(path, flags = {}) {
@@ -53,9 +49,15 @@ export const LeafFsFile = class LeafFsFile {
 		this.#flags = flags;
 		this.#getFd();
 	};
+	close() {
+		this.#closeFd();
+		this.#closed = true;
+	};
 	get readable() {
 		if (!this.#getFd()) {
-			throw(new Error(`File has not been active.`));
+			// BadResource: The stream's underlying resource was closed or consumed
+			// Deno only throws that upon reading though, which just feels like a bad design decision.
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
 		};
 		const stream = NodeFs.createReadStream(this.#path, {
 			"fd": this.#fileDescriptor

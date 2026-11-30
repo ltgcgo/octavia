@@ -9,6 +9,7 @@ import { getRandom16 } from "../../common/method/random.mjs";
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeOs = await importNodeModule("node:os");
 const NodePath = await importNodeModule("node:path");
+const NodeProcess = await importNodeModule("node:process");
 
 export const failureRetries = 3;
 

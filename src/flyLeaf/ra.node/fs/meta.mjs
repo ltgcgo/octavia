@@ -8,7 +8,7 @@ import {
 	LeafDirEntry,
 	LeafFileInfo
 } from "./translate.mjs";
-//import { LeafFsFile } from "./handle.mjs";
+import { LeafFsFile } from "./handle.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
@@ -27,9 +27,9 @@ export async function mkdir(path, options) {
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
-/*export async function open(path, options) {
+export async function open(path, options) {
 	return new LeafFsFile(path, options);
-};*/
+};
 
 export async function *readDir(path) {
 	for (const entry of await NodeAsyncFs.readdir(

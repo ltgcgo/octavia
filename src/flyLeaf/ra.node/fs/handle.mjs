@@ -1,0 +1,70 @@
+// 2023 © Lightingale Community, WingBlade Author(s)
+// 2026-2026 © Lightingale Community
+// Licensed under GNU LGPL v3.0+ license.
+
+"use strict";
+
+import {
+	linuxOpenFlags
+} from "./translate.mjs";
+import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
+const NodeFs = await importNodeModule("node:fs");
+const NodeAsyncFs = NodeFs.promises;
+const NodeStream = await importNodeModule("node:stream");
+
+export const LeafFsFile = class LeafFsFile {
+	#closed = false;
+	/** @type {import("node:fs/promises").FileHandle|undefined} */
+	#fileHandle;
+	/** @type {Promise<void>} */
+	[SymbolAsyncReady];
+	/** @param {string|URL} path
+	* @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} flags */
+	async #getFh(path, flags) {
+		const upThis = this;
+		if (upThis.#closed) return;
+		try {
+			upThis.#fileHandle = await NodeAsyncFs.open(
+				path,
+				linuxOpenFlags(flags),
+				flags?.mode
+			);
+		} catch (err) {
+			upThis.#closed = true;
+			throw(err);
+		};
+	};
+	/** @param {string|URL} path
+	* @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} flags */
+	constructor(path, flags = {}) {
+		this[SymbolAsyncReady] = this.#getFh(path, flags);
+	};
+	close() {
+		const upThis = this;
+		if (upThis.#closed) return;
+		upThis.#closed = true;
+		const fd = upThis.#fileHandle?.fd;
+		if (Number.isInteger(fd)) {
+			try {
+				NodeFs.closeSync(fd);
+			} catch (err) {};
+			upThis.#fileHandle = undefined;
+		};
+	};
+	get readable() {
+		const upThis = this;
+		if (upThis.#closed) {
+			// BadResource: The stream's underlying resource was closed or consumed
+			// Deno only throws that upon reading though, which just feels like a bad design decision.
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		const stream = upThis.#fileHandle.createReadStream();
+		stream.once("close", () => {
+			upThis.close();
+		});
+		return NodeStream.Readable.toWeb(stream);
+	};
+};
+export const FsFile = LeafFsFile;
