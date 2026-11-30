@@ -66,8 +66,7 @@ import * as Leaf from "./libs/fly-leaf@ltgcgo/leaf.async.mjs";
 ### Variants
 Fly Leaf offers two separate variants of the same Deno API. Unless absolutely needed, it's generally recommended to use the async-only variant.
 
-- [ ] Async-only: When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, this Fly Leaf variant implements only the asynchronous subset of the full variant. This allows Fly Leaf to support more runtimes and use more runtime-native features.
-  - [ ] Bun: `BunFile` for files, and `Bun.spawn` for processes.
+- [x] Async-only: When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, this Fly Leaf variant implements only the asynchronous subset of the full variant. This allows Fly Leaf to support more runtimes and use more runtime-native features.
 - [x] Full: This version offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.
 
 ### Runtimes
