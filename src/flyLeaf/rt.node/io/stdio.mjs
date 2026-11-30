@@ -10,7 +10,7 @@ import {
 
 import { isolateSignals } from "../../common/method/io.mjs";
 
-import { importNodeModule } from "../env/importer.mjs";
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
 const NodeStream = await importNodeModule("node:stream");
 

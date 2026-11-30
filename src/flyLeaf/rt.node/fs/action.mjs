@@ -7,7 +7,7 @@
 import { getRandom16 } from "../../common/method/random.mjs";
 import { LeafFsFile } from "./handle.mjs";
 
-import { importNodeModule } from "../env/importer.mjs";
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
 const NodeOs = await importNodeModule("node:os");

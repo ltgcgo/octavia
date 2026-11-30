@@ -4,20 +4,6 @@
 
 "use strict";
 
-import { importNodeModule } from "../env/importer.mjs";
-const NodeProcess = await importNodeModule("node:process")
-
-let cachedExitCode = 0;
-/** @type {PropertyDescriptor} */
-export const exitCode = {
-	"enumerable": true,
-	"configurable": false,
-	"get": () => {
-		return NodeProcess.exitCode ?? cachedExitCode;
-	},
-	/** @param {number} exitCode */
-	"set": (exitCode) => {
-		NodeProcess.exitCode = exitCode;
-		cachedExitCode = exitCode;
-	}
-};
+export {
+	exitCode
+} from "../../ra.node/overlay/index.mjs";

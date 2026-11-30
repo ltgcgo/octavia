@@ -6,10 +6,10 @@
 import "../vergilius/init.mjs";
 
 export * from "../common/constant/index.mjs";
-export * from "./version.mjs";
-export * from "./buildInfo.mjs";
+export * from "../ra.node/version.mjs";
+export * from "../ra.node/buildInfo.mjs";
 export * from "./permission/index.mjs";
-export * from "./env/index.mjs";
+export * from "../ra.node/env/index.mjs";
 export * from "./io/index.mjs";
 export * from "./fs/index.mjs";
 export * from "./process/index.mjs";

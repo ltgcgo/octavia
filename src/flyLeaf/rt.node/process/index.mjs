@@ -14,10 +14,10 @@ import { toExtendedReadable, toUint8Array } from "../../common/method/transform.
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
 import { fromDenoModern } from "./translate.mjs";
 
-import { env } from "../env/index.mjs";
+import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
 
-import { importNodeModule } from "../env/importer.mjs";
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeChildProcess = await importNodeModule("node:child_process");
 const NodeFs = await importNodeModule("node:fs");
 const NodeProcess = await importNodeModule("node:process");
