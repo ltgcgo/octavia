@@ -43,7 +43,7 @@ const refusePipedStdIn = (options) => {
 		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
 	};
 };
-const internalWaitOutput = async (translatedOptions) => {
+const internalWaitOutput = async (options, translatedOptions) => {
 	let result;
 	try {
 		result = Bun.spawn(translatedOptions);
@@ -245,6 +245,7 @@ export const LeafCommand = class LeafCommand {
 		const options = upThis.#options;
 		refusePipedStdIn(options);
 		return await internalWaitOutput(
+			options,
 			toTranslatedOptions(
 				upThis.#command,
 				upThis.#options?.args,
@@ -300,6 +301,7 @@ export async function spawnAndWait(command, optionOrArgs, options) {
 	};
 	refusePipedStdIn(options);
 	return await internalWaitOutput(
+		options,
 		toTranslatedOptions(command, args, options)
 	);
 };

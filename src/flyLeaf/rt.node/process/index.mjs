@@ -31,8 +31,8 @@ try {
 	NodeStreamConsumers = (await import("../../common/util/consumer.mjs")).default;
 };
 
-const toTranslatedOptions = (options) => {
-	const translatedOptions = fromDenoModern(options, false);
+const toTranslatedOptions = (options, isOutput) => {
+	const translatedOptions = fromDenoModern(options, isOutput);
 	if (!options?.clearEnv) {
 		_leaf_copyTo_(translatedOptions.env, env.toObject());
 	};
@@ -106,7 +106,10 @@ export const LeafChildProcess = class LeafChildProcess {
 		});
 		/** @type {NodeChildProcess.ChildProcess} */
 		//console.debug(command, args, translatedOptions);
-		const child = NodeChildProcess.spawn(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options));
+		const child = NodeChildProcess.spawn(
+			fileUrlToPath(command), deepUnwrap(args),
+			toTranslatedOptions(options, false)
+		);
 		upThis.pid = child.pid;
 		upThis.#child = child;
 		child.once("close", (code, signal) => {
@@ -195,7 +198,10 @@ export const LeafCommand = class LeafCommand {
 		refusePipedStdIn(options);
 		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		/** @type {NodeChildProcess.ChildProcess} */
-		const result = NodeChildProcess.spawn(fileUrlToPath(upThis.#command), args, toTranslatedOptions(options));
+		const result = NodeChildProcess.spawn(
+			fileUrlToPath(upThis.#command), args,
+			toTranslatedOptions(options, true)
+		);
 		return new Promise((resolve, reject) => {
 			let stdoutBuffer = (async () => {
 				// Race condition might exist, but this should plug that problem.
@@ -240,7 +246,10 @@ export const LeafCommand = class LeafCommand {
 		const options = upThis.#options;
 		refusePipedStdIn(options);
 		const args = deepUnwrap(upThis.#options?.args) ?? [];
-		return internalWaitOutputSync(upThis.#command, args, toTranslatedOptions(options));
+		return internalWaitOutputSync(
+			upThis.#command, args,
+			toTranslatedOptions(options, true)
+		);
 	};
 };
 export const Command = LeafCommand;
@@ -296,7 +305,7 @@ export function spawnAndWait(command, optionOrArgs, options) {
 	};
 	refusePipedStdIn(options);
 	return new Promise((resolve, reject) => {
-		const child = NodeChildProcess.execFile(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options), (err, stdout, stderr) => {
+		const child = NodeChildProcess.execFile(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options, true), (err, stdout, stderr) => {
 			if (
 				err &&
 				typeof err.signal === "undefined" &&
@@ -349,6 +358,6 @@ export function spawnAndWaitSync(command, optionOrArgs, options) {
 	refusePipedStdIn(options);
 	return internalWaitOutputSync(
 		command, args,
-		toTranslatedOptions(options)
+		toTranslatedOptions(options, true)
 	);
 };
