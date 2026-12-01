@@ -163,6 +163,46 @@ export const LeafChildProcess = class LeafChildProcess {
 };
 export const ChildProcess = LeafChildProcess;
 
+const internalWaitOutput = async (translatedOptions) => {
+	let result;
+	try {
+		result = Bun.spawn(translatedOptions);
+		const code = await result.exited;
+		return new LeafCommandOutput(
+			code ?? result.exitCode,
+			result.signalCode,
+			outputIsPiped(options.stdout) && result.stdout ? await result.stdout.blob() : undefined,
+			outputIsPiped(options.stderr) && result.stderr ? await result.stderr.blob() : undefined
+		);
+	} catch (err) {
+		if (result) {
+			try {
+				result.kill("SIGKILL");
+			} catch (err) {};
+		};
+		throw(err);
+	};
+};
+const internalWaitOutputSync = (translatedOptions) => {
+	let result;
+	try {
+		result = Bun.spawnSync(translatedOptions);
+		return new LeafCommandOutput(
+			result.exitCode,
+			result.signalCode,
+			result.stdout && toUint8Array(result.stdout),
+			result.stderr && toUint8Array(result.stderr)
+		);
+	} catch (err) {
+		if (result) {
+			try {
+				result.kill("SIGKILL");
+			} catch (err) {};
+		};
+		throw(err);
+	};
+};
+
 /** @template {import("../../leaf.full/index.d.mts").LeafCommandOptions} T */
 export const LeafCommand = class LeafCommand {
 	/** @type {string|URL} */
@@ -198,29 +238,13 @@ export const LeafCommand = class LeafCommand {
 		};
 		const translatedOptions = fromDenoModern(options, true);
 		translatedOptions.cmd = toBunCmd(
-			fileUrlToPath(upThis.#command), args
+			fileUrlToPath(upThis.#command),
+			deepUnwrap(upThis.#options?.args)
 		);
 		if (!options?.clearEnv) {
 			_leaf_copyTo_(translatedOptions.env, env.toObject());
 		};
-		let result;
-		try {
-			result = Bun.spawn(translatedOptions);
-			const code = await result.exited;
-			return new LeafCommandOutput(
-				code ?? result.exitCode,
-				result.signalCode,
-				outputIsPiped(options.stdout) && result.stdout ? await result.stdout.blob() : undefined,
-				outputIsPiped(options.stderr) && result.stderr ? await result.stderr.blob() : undefined
-			);
-		} catch (err) {
-			if (result) {
-				try {
-					result.kill("SIGKILL");
-				} catch (err) {};
-			};
-			throw(err);
-		};
+		return await internalWaitOutput(translatedOptions);
 	};
 	outputSync() {
 		const upThis = this;
@@ -231,28 +255,13 @@ export const LeafCommand = class LeafCommand {
 		};
 		const translatedOptions = fromDenoModern(options, true);
 		translatedOptions.cmd = toBunCmd(
-			fileUrlToPath(upThis.#command), args
+			fileUrlToPath(upThis.#command),
+			deepUnwrap(upThis.#options?.args)
 		);
 		if (!options?.clearEnv) {
 			_leaf_copyTo_(translatedOptions.env, env.toObject());
 		};
-		let result;
-		try {
-			result = Bun.spawnSync(translatedOptions);
-			return new LeafCommandOutput(
-				result.exitCode,
-				result.signalCode,
-				result.stdout && toUint8Array(result.stdout),
-				result.stderr && toUint8Array(result.stderr)
-			);
-		} catch (err) {
-			if (result) {
-				try {
-					result.kill("SIGKILL");
-				} catch (err) {};
-			};
-			throw(err);
-		};
+		return internalWaitOutputSync(translatedOptions);
 	};
 };
 export const Command = LeafCommand;
@@ -271,4 +280,57 @@ export function spawn(command, optionOrArgs, options) {
 		args = options.args;
 	};
 	return new LeafChildProcess(command, args, options);
+};
+
+/** @param {string|URL} command
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options
+* @returns {Promise<import("../../leaf.full/index.d.mts").LeafCommandOutput>} */
+export async function spawnAndWait(command, optionOrArgs, options) {
+	/** @type {string[]?} */
+	let args;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs ?? [];
+		options = options ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		optionOrArgs = undefined;
+		args = options.args ?? [];
+	};
+	if (options?.stdin === "piped") {
+		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+	};
+	const translatedOptions = fromDenoModern(options, true);
+	translatedOptions.cmd = toBunCmd(
+		fileUrlToPath(command), args
+	);
+	if (!options?.clearEnv) {
+		_leaf_copyTo_(translatedOptions.env, env.toObject());
+	};
+	return await internalWaitOutput(translatedOptions);
+};
+
+/** @param {string|URL} command
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
+export function spawnAndWaitSync(command, optionOrArgs, options) {
+	/** @type {string[]?} */
+	let args;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs ?? [];
+		options = options ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		optionOrArgs = undefined;
+		args = options.args ?? [];
+	};
+	if (options?.stdin === "piped") {
+		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+	};
+	const translatedOptions = fromDenoModern(options, true);
+	translatedOptions.cmd = toBunCmd(
+		fileUrlToPath(command), args
+	);
+	if (!options?.clearEnv) {
+		_leaf_copyTo_(translatedOptions.env, env.toObject());
+	};
+	return internalWaitOutputSync(translatedOptions);
 };

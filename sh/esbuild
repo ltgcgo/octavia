@@ -19,19 +19,19 @@ else
 fi
 case "$selectedRuntime" in
 	"ant")
-		ant --preload "./src/flyLeaf/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		ant --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"bun")
-		bun --preload "./src/flyLeaf/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		bun --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"deno")
-		deno run --preload "./src/flyLeaf/loader/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
+		deno run --preload "./src/flyLeaf/loadAsync/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"ende")
-		ende run --preload "./src/flyLeaf/loader/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
+		ende run --preload "./src/flyLeaf/loadAsync/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"node")
-		node --import "./src/flyLeaf/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		node --import "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	*)
 		echo "No supported JS runtime is found."

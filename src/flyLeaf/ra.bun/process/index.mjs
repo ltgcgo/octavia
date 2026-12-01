@@ -8,7 +8,7 @@ export {
 	LeafChildProcess, ChildProcess,
 	kill,
 	spawn,
-	//spawnAndWait
+	spawnAndWait
 } from "../../rt.bun/process/index.mjs";
 
 import {

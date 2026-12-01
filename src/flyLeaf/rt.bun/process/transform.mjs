@@ -4,6 +4,8 @@
 
 "use strict";
 
+import { fileUrlToPath } from "../../common/method/normaliser.mjs";
+
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
 
 /** @param {string|URL} command
