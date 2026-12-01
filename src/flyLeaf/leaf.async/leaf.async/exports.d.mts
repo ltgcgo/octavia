@@ -49,7 +49,7 @@ export {
 	LeafCommandOutput, CommandOutput,
 	LeafCommandPassedOutput,
 	LeafRunTypes,
-	LeafStdIoMode,
+	LeafStdIoMode, NodeStdIoMode,
 
 	kill,
 	run,

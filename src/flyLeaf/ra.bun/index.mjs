@@ -11,6 +11,6 @@ export * from "../ra.node/permission/index.mjs";
 export * from "../ra.node/env/index.mjs";
 export * from "../ra.node/io/index.mjs";
 export * from "../ra.node/fs/index.mjs";
-export * from "../ra.node/process/index.mjs"; // Can use Bun.spawn at places instead.
+export * from "./process/index.mjs"; // Can use Bun.spawn at places instead.
 
 export * as _leaf_overlay_ from "./overlay/index.mjs";

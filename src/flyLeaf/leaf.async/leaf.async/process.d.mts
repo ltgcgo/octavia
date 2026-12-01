@@ -19,6 +19,8 @@ import type {
 * - `piped`: Pipe the standard IOs between the parent running instance and the child. Permits access to the related standard IO fields.
 * - `null`: Completely ignore the standard IOs of the child. Causes accesses to the related fields to throw type errors. */
 export type LeafStdIoMode = "inherit"|"piped"|"null";
+/** Node.js equivalents. Required for implementing the Node.js-compatible backends. */
+export type NodeStdIoMode = "inherit"|"pipe"|"ignore";
 /** How each child process was run. */
 export type LeafRunTypes = "output"|"spawn";
 

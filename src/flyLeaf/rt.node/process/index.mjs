@@ -13,6 +13,7 @@ import {
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
 import { fromDenoModern } from "./translate.mjs";
+import { outputIsPiped } from "./common.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
@@ -92,9 +93,10 @@ export const LeafChildProcess = class LeafChildProcess {
 			));
 		});
 		if (Symbol.asyncDispose) {
-			upThis[Symbol.asyncDispose] = () => {
+			upThis[Symbol.asyncDispose] = async () => {
 				if (typeof child.exitCode === "number") return;
 				upThis.kill();
+				await upThis.status;
 			};
 		};
 		if (child.stdin != null) {
@@ -149,12 +151,12 @@ export const LeafCommand = class LeafCommand {
 			!(this.#command instanceof URL)
 		) throw(new TypeError("missing field `cmd`"));
 	};
+	/** @param {string|URL} command
+	* @param {T} options */
 	constructor(command, options) {
 		this.#command = command;
 		this.#options = options ?? {};
 	};
-	//output() {};
-	//outputSync() {};
 	spawn() {
 		this.#assertCmd();
 		return new LeafChildProcess(
@@ -240,11 +242,6 @@ export const LeafCommand = class LeafCommand {
 	};
 };
 export const Command = LeafCommand;
-
-const outputIsPiped = (value) => {
-	if (value == null || value == "piped") return true;
-	return false;
-};
 
 /** @param {number} pid
 * @param {import("../../leaf.full/index.d.mts").LeafSystemSignal} signal */
