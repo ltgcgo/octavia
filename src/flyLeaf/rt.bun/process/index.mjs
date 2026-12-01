@@ -28,8 +28,8 @@ export {
 /** @type {import("../../../libs/bun-types@oven-sh/bun.ns.d.ts").Bun} */
 const Bun = self.Bun; // Because TS LS is a [redacted] moron.
 
-const toTranslatedOptions = (command, args, options) => {
-	const translatedOptions = fromDenoModern(options, false);
+const toTranslatedOptions = (command, args, options, isOutput) => {
+	const translatedOptions = fromDenoModern(options, isOutput);
 	translatedOptions.cmd = toBunCmd(
 		fileUrlToPath(command), args
 	);
@@ -51,8 +51,8 @@ const internalWaitOutput = async (options, translatedOptions) => {
 		return new LeafCommandOutput(
 			code ?? result.exitCode,
 			result.signalCode,
-			outputIsPiped(options.stdout) && result.stdout ? await result.stdout.blob() : undefined,
-			outputIsPiped(options.stderr) && result.stderr ? await result.stderr.blob() : undefined
+			outputIsPiped(options.stdout) && result.stdout ? await result.stdout.bytes() : undefined,
+			outputIsPiped(options.stderr) && result.stderr ? await result.stderr.bytes() : undefined
 		);
 	} catch (err) {
 		if (result) {
@@ -134,7 +134,7 @@ export const LeafChildProcess = class LeafChildProcess {
 			childDone = resolve;
 		});
 		const child = Bun.spawn(
-			toTranslatedOptions(command, args, options)
+			toTranslatedOptions(command, args, options, false)
 		);
 		upThis.pid = child.pid;
 		upThis.#child = child;
@@ -249,7 +249,7 @@ export const LeafCommand = class LeafCommand {
 			toTranslatedOptions(
 				upThis.#command,
 				upThis.#options?.args,
-				options
+				options, true
 			)
 		);
 	};
@@ -262,7 +262,7 @@ export const LeafCommand = class LeafCommand {
 			toTranslatedOptions(
 				upThis.#command,
 				upThis.#options?.args,
-				options
+				options, true
 			)
 		);
 	};
@@ -302,7 +302,10 @@ export async function spawnAndWait(command, optionOrArgs, options) {
 	refusePipedStdIn(options);
 	return await internalWaitOutput(
 		options,
-		toTranslatedOptions(command, args, options)
+		toTranslatedOptions(
+			command, args,
+			options, true
+		)
 	);
 };
 
@@ -321,6 +324,9 @@ export function spawnAndWaitSync(command, optionOrArgs, options) {
 	};
 	refusePipedStdIn(options);
 	return internalWaitOutputSync(
-		toTranslatedOptions(command, args, options)
+		toTranslatedOptions(
+			command, args,
+			options, true
+		)
 	);
 };
