@@ -22,17 +22,17 @@ export function toUint8Array(buffer) {
 /** @param {ReadableStream<Uint8Array>} readable
 * @returns {import("../../leaf.async/leaf.async/conventions.d.mts").ExtendedReadableByteStream} */
 export function toExtendedReadable(readable) {
-	readable.arrayBuffer = () => {
+	readable.arrayBuffer = readable.arrayBuffer ?? (() => {
 		return CommonStreamConverters.arrayBuffer(readable);
-	};
-	readable.bytes = () => {
+	});
+	readable.bytes = readable.bytes ?? (() => {
 		return CommonStreamConverters.bytes(readable);
-	};
-	readable.json = () => {
+	});
+	readable.json = readable.json ?? (() => {
 		return CommonStreamConverters.json(readable);
-	};
-	readable.text = () => {
+	});
+	readable.text = readable.text ?? (() => {
 		return CommonStreamConverters.text(readable);
-	};
+	});
 	return readable;
 };

@@ -6,8 +6,8 @@
 
 export {
 	LeafChildProcess, ChildProcess,
-	//kill,
-	//spawn,
+	kill,
+	spawn,
 	//spawnAndWait
 } from "../../rt.bun/process/index.mjs";
 
@@ -21,7 +21,7 @@ export const LeafCommand = class LeafCommand extends LeafCommandFull {
 	* @param {T} options */
 	constructor(command, options) {
 		super(command, options);
-		delete this.outputSync();
+		delete this.outputSync;
 	};
 };
 export const Command = LeafCommand;

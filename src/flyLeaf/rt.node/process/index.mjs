@@ -166,18 +166,19 @@ export const LeafCommand = class LeafCommand {
 		);
 	};
 	output() {
-		this.#assertCmd();
-		const options = this.#options;
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
 		if (options?.stdin === "piped") {
 			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
 		};
 		const translatedOptions = fromDenoModern(options, true);
-		const args = deepUnwrap(this.#options?.args) ?? [];
+		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		if (!options?.clearEnv) {
 			_leaf_copyTo_(translatedOptions.env, env.toObject());
 		};
 		/** @type {NodeChildProcess.ChildProcess} */
-		const result = NodeChildProcess.spawn(fileUrlToPath(this.#command), args, translatedOptions);
+		const result = NodeChildProcess.spawn(fileUrlToPath(upThis.#command), args, translatedOptions);
 		return new Promise((resolve, reject) => {
 			let stdoutBuffer = (async () => {
 				// Race condition might exist, but this should plug that problem.
@@ -217,17 +218,18 @@ export const LeafCommand = class LeafCommand {
 		});
 	};
 	outputSync() {
-		this.#assertCmd();
-		const options = this.#options;
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
 		if (options?.stdin === "piped") {
 			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
 		};
 		const translatedOptions = fromDenoModern(options, true);
-		const args = deepUnwrap(this.#options?.args) ?? [];
+		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		if (!options?.clearEnv) {
 			_leaf_copyTo_(translatedOptions.env, env.toObject());
 		};
-		const result = NodeChildProcess.spawnSync(fileUrlToPath(this.#command), args, translatedOptions);
+		const result = NodeChildProcess.spawnSync(fileUrlToPath(upThis.#command), args, translatedOptions);
 		if (
 			result?.error &&
 			typeof result.error.signal === "undefined" &&

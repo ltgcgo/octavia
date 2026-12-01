@@ -207,6 +207,9 @@ export function isCallSiteInternal() {
 	return isInternal(isCallSiteInternal);
 };
 
+/** @template T
+* @param {T} wrapped
+* @returns {T} */
 export function deepUnwrap(wrapped) {
 	let unwrapped;
 	while ((unwrapped = unwrappedObjects.get(wrapped)) != null) {

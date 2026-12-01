@@ -13,10 +13,17 @@ import {
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
 import { fromDenoModern } from "../../rt.node/process/translate.mjs";
-import { outputIsPiped, LeafToNodeIoMode } from "../../rt.node/process/common.mjs";
+import {
+	outputIsPiped,
+	LeafToNodeIoMode
+} from "../../rt.node/process/common.mjs";
+import { toBunCmd } from "./transform.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
-import { deepUnwrap } from "../../vergilius/restrict.mjs";
+
+export {
+	kill
+} from "../../rt.node/process/index.mjs";
 
 /** @type {import("../../../libs/bun-types@oven-sh/bun.ns.d.ts").Bun} */
 const Bun = self.Bun; // Because TS LS is a [redacted] moron.
@@ -68,11 +75,12 @@ export const LeafChildProcess = class LeafChildProcess {
 	constructor(command, args, options) {
 		const upThis = this;
 		const translatedOptions = fromDenoModern(options, false);
+		translatedOptions.cmd = toBunCmd(
+			fileUrlToPath(command), args
+		);
 		if (!options?.clearEnv) {
 			_leaf_copyTo_(translatedOptions.env, env.toObject());
 		};
-		translatedOptions.cmd = (deepUnwrap(args ?? [])).slice();
-		translatedOptions.cmd.unshift(fileUrlToPath(command));
 		let childDone;
 		upThis.status = new Promise((resolve) => {
 			childDone = resolve;
@@ -99,7 +107,16 @@ export const LeafChildProcess = class LeafChildProcess {
 					child.stdin.start();
 				},
 				"write": async (chunk, controller) => {
-					await child.stdin.write(chunk);
+					if (
+						ArrayBuffer.isView(chunk) ||
+						chunk?.constructor === ArrayBuffer
+					) {
+						await child.stdin.write(chunk);
+					} else {
+						const newError = new TypeError(`Expected ArrayBuffer or ArrayBufferView for write chunk`);
+						await child.stdin.end(newError);
+						throw(newError);
+					};
 				},
 				"close": async () => {
 					await child.stdin.end();
@@ -172,5 +189,86 @@ export const LeafCommand = class LeafCommand {
 			this.#options
 		);
 	};
+	async output() {
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
+		if (options?.stdin === "piped") {
+			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+		};
+		const translatedOptions = fromDenoModern(options, true);
+		translatedOptions.cmd = toBunCmd(
+			fileUrlToPath(upThis.#command), args
+		);
+		if (!options?.clearEnv) {
+			_leaf_copyTo_(translatedOptions.env, env.toObject());
+		};
+		let result;
+		try {
+			result = Bun.spawn(translatedOptions);
+			const code = await result.exited;
+			return new LeafCommandOutput(
+				code ?? result.exitCode,
+				result.signalCode,
+				outputIsPiped(options.stdout) && result.stdout ? await result.stdout.blob() : undefined,
+				outputIsPiped(options.stderr) && result.stderr ? await result.stderr.blob() : undefined
+			);
+		} catch (err) {
+			if (result) {
+				try {
+					result.kill("SIGKILL");
+				} catch (err) {};
+			};
+			throw(err);
+		};
+	};
+	outputSync() {
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
+		if (options?.stdin === "piped") {
+			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+		};
+		const translatedOptions = fromDenoModern(options, true);
+		translatedOptions.cmd = toBunCmd(
+			fileUrlToPath(upThis.#command), args
+		);
+		if (!options?.clearEnv) {
+			_leaf_copyTo_(translatedOptions.env, env.toObject());
+		};
+		let result;
+		try {
+			result = Bun.spawnSync(translatedOptions);
+			return new LeafCommandOutput(
+				result.exitCode,
+				result.signalCode,
+				result.stdout && toUint8Array(result.stdout),
+				result.stderr && toUint8Array(result.stderr)
+			);
+		} catch (err) {
+			if (result) {
+				try {
+					result.kill("SIGKILL");
+				} catch (err) {};
+			};
+			throw(err);
+		};
+	};
 };
 export const Command = LeafCommand;
+
+/** @param {string|URL} command
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
+export function spawn(command, optionOrArgs, options) {
+	/** @type {string[]?} */
+	let args;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs;
+		options = options ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		optionOrArgs = undefined;
+		args = options.args;
+	};
+	return new LeafChildProcess(command, args, options);
+};
