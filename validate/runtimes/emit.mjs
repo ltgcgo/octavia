@@ -7,15 +7,27 @@ import {
 	test_parseSmf
 } from "./method.mjs";
 
-const runtimeSmall = Deno.version.backend.toLowerCase();
+const runtimeSmall = (Deno.version.backend ?? "Deno").toLowerCase();
+console.debug(`Selected runtime: ${runtimeSmall}.`);
 
 await (async function emit() {
 	/** @type {import("../../src/flyLeaf/index/index.d.mts")} */
 	const Deno = self.Deno;
 	/** @type {FailRecord[]} */
 	const errorHistory = [];
+	let recursionGuard = 0;
 	for await (const dirEntry of Deno.readDir("./cache/source")) {
-		if (!dirEntry.isFile) continue;
+		if (dirEntry == null) {
+			if (++ recursionGuard > 256) {
+				console.error(`Runtime API error, manual investigation required.`);
+				Deno.exit(0);
+			};
+			continue;
+		};
+		if (!dirEntry.isFile) {
+			console.info(`"${dirEntry?.name}" is not a file. Skipped.`);
+			continue;
+		};
 		console.info(`Generating the export of "${dirEntry.name}"...`);
 		const fileObject = await Deno.open(`./cache/source/${dirEntry.name}`);
 		try {

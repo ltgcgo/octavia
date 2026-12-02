@@ -74,11 +74,11 @@ Don't believe our claims regarding environment neutrality? Hope this section cha
 
 All supported runtimes listed below have their output verified to be identical to each other, without requiring compatibility layers for APIs of a specific runtime. Node.js requires at least the Fly Leaf conformance script (`vergilius.mjs`) to function, check _Fly Leaf_ for details.
 
-| Component | Deno | Ende | Bun | Node.js 22 LTS |
-| --------- | ---- | ---- | --- | -------------- |
-| `chord.mjs` | ✓ | ✓ | ✓ | ✓ |
-| Lyre v2 | ✓ | ✓ | ✓ | ✓ |
-| MICC | ✓ | ✓ | ✓ | ✓ |
+| Component | Deno | Ende | Ant | Bun | Node.js 22 LTS |
+| --------- | ---- | ---- | --- | --- | -------------- |
+| `chord.mjs` | ✓ | ✓ |  | ✓ | ✓ |
+| Lyre v2 | ✓ | ✓ | ✓ |  | ✓ |
+| MICC | ✓ | ✓ |  | ✓ | ✓ |
 
 - Certain runtimes do not implement standard web features, as such they require the _Fly Leaf_ initialiser, the _Fly Leaf_ loader, or web API polyfills to function.
   - Ant.js currently lacks decoding support for various legacy text encodings, causing MICC to crash upon load.
