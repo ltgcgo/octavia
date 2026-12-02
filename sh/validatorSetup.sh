@@ -10,7 +10,7 @@ function cpSafe {
 mkdir -p cache
 mkdir -p cache/download
 cd cache/download
-curl -H "Sec-Fetch-Mode: ltgcgo/octavia@github.com" -Ls "https://github.com/ltgcgo/midi-data/releases/download/pages-build/pages-build-br.tar" | tar xf -
+curl -H "Sec-Fetch-Mode: ltgcgo/octavia@github.com" -Lvs "https://github.com/ltgcgo/midi-data/releases/download/pages-build/pages-build-br.tar" | tar xf -
 mkdir -p ../source
 mkdir -p ../target
 cd ../source

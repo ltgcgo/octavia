@@ -91,13 +91,17 @@ export type FsWatcher = LeafFsWatcher;
 
 export class LeafFsFile implements DisposableObject, Disposable {
 	[Symbol.dispose](): void;
-	/** The binary file content present in a WHATWG readable stream. */
+	/** The binary content to read from the file, present in a WHATWG readable stream.
+	*
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
 	readable: ReadableStream<Uint8Array>;
-	/**  */
+	/** The binary content to write to the file, present in a WHATWG writable stream.
+	*
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
 	writable: WritableStream<Uint8Array>;
 	/** Close the file. */
 	close(): void;
-	/**  */
+	/** If the file is actually a teletype (terminal). */
 	isTerminal(): boolean;
 	/**  */
 	lock(exclusive?: boolean): Promise<void>;
@@ -105,13 +109,13 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	read(buffer: Uint8Array): Promise<number|null>;
 	/**  */
 	seek(offset: number|bigint, whence: LeafSeekMode): Promise<number>;
-	/**  */
+	/** Same as `LeafStandardTeleTypeInput.setRaw`. */
 	setRaw(mode: boolean, options?: LeafSetRawOptions): void;
-	/**  */
+	/** Same as `Deno.stat`. */
 	stat(): Promise<LeafFileInfo>;
-	/**  */
+	/** Commit all pending data and metadata operations. */
 	sync(): Promise<void>;
-	/**  */
+	/** Commit all pending data operations. */
 	syncData(): Promise<void>;
 	/**  */
 	truncate(size?: number): Promise<void>;

@@ -30,11 +30,11 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	readSync(buffer: Uint8Array): number|null;
 	/**  */
 	seekSync(offset: number|bigint, whence: LeafSeekMode): number;
-	/**  */
+	/** The synchronous variant of `stat`. */
 	statSync(): LeafFileInfo;
-	/**  */
+	/** The synchronous variant of `syncData`. */
 	syncDataSync(): void;
-	/**  */
+	/** The synchronous variant of `sync`. */
 	syncSync(): void;
 	/**  */
 	truncateSync(size?: number): void;

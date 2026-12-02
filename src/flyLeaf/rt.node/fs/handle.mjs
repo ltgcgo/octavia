@@ -5,12 +5,15 @@
 "use strict";
 
 import {
-	linuxOpenFlags
+	linuxOpenFlags,
+	LeafFileInfo
 } from "../../ra.node/fs/translate.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
+const NodeAsyncFs = NodeFs.promises;
 const NodeStream = await importNodeModule("node:stream");
+const NodeTTY = await importNodeModule("node:tty");
 
 export const LeafFsFile = class LeafFsFile {
 	/** @type {boolean} */
@@ -23,23 +26,35 @@ export const LeafFsFile = class LeafFsFile {
 	#flags;
 	/** @type {string} */
 	#path;
+	/** @type {import("node:fs").ReadStream} */
+	#rsNodeFile;
+	/** @type {import("node:tty").ReadStream} */
+	#rsNodeTTY;
+	/** @type {ReadableStream<Uint8Array>} */
+	#rsWHATWG;
+	/** @type {import("node:fs").WriteStream} */
+	#wsNodeFile;
+	/** @type {WritableStream<Uint8Array>} */
+	#wsWHATWG;
 	#getFd() {
-		if (this.#closed) return false;
-		if (!this.#closedFd) {
-			if (Number.isInteger(this.#fileDescriptor)) return true;
+		const upThis = this;
+		if (upThis.#closed) return false;
+		if (!upThis.#closedFd) {
+			if (Number.isInteger(upThis.#fileDescriptor)) return true;
 		};
-		this.#fileDescriptor = NodeFs.openSync(this.#path, linuxOpenFlags(this.#flags), this.#flags?.mode);
-		this.#closedFd = false;
+		upThis.#fileDescriptor = NodeFs.openSync(upThis.#path, linuxOpenFlags(upThis.#flags), upThis.#flags?.mode);
+		upThis.#closedFd = false;
 		return true;
 	};
 	#closeFd() {
-		if (this.#closedFd) return;
-		this.#closedFd = true;
-		if (Number.isInteger(this.#fileDescriptor)) {
+		const upThis = this;
+		if (upThis.#closedFd) return;
+		upThis.#closedFd = true;
+		if (Number.isInteger(upThis.#fileDescriptor)) {
 			try {
-				NodeFs.closeSync(this.#fileDescriptor);
+				NodeFs.closeSync(upThis.#fileDescriptor);
 			} catch (err) {};
-			this.#fileDescriptor = undefined;
+			upThis.#fileDescriptor = undefined;
 		};
 	};
 	/** @param {string|URL} path
@@ -49,23 +64,113 @@ export const LeafFsFile = class LeafFsFile {
 		this.#flags = flags;
 		this.#getFd();
 	};
-	close() {
-		this.#closeFd();
-		this.#closed = true;
-	};
 	get readable() {
-		if (!this.#getFd()) {
+		const upThis = this;
+		if (!upThis.#getFd()) {
 			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
 			throw(new Error(`The stream's underlying resource was closed or consumed`));
 		};
-		const stream = NodeFs.createReadStream(this.#path, {
-			"fd": this.#fileDescriptor
+		const stream = NodeFs.createReadStream(upThis.#path, {
+			"fd": upThis.#fileDescriptor
 		});
 		stream.once("close", () => {
-			this.close();
+			upThis.close();
 		});
+		// Maybe add manual data validation here?
 		return NodeStream.Readable.toWeb(stream);
+	};
+	get writable() {
+		const upThis = this;
+		if (!upThis.#getFd()) {
+			// BadResource: The stream's underlying resource was closed or consumed
+			// Deno only throws that upon reading though, which just feels like a bad design decision.
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		const stream = NodeFs.createWriteStream(upThis.#path, {
+			"fd": upThis.#fileDescriptor
+		});
+		stream.once("close", () => {
+			upThis.close();
+		});
+		// Maybe add manual data validation here?
+		return NodeStream.Writable.toWeb(stream);
+	};
+	close() {
+		this.#closeFd();
+		this.#closed = true;
+	};
+	isTerminal() {
+		if (!this.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		return NodeTTY.isatty(this.#fileDescriptor);
+	};
+	/** @param {import("../../leaf.full/index.d.mts").LeafSetRawOptions} options */
+	setRaw(isRaw, options) {
+		const upThis = this;
+		if (!upThis.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		if (!NodeTTY.isatty(upThis.#fileDescriptor)) {
+			// BadResource
+			throw(new Error(`ENOTTY: Not a typewriter`));
+		};
+		(upThis.#rsNodeTTY ? upThis.#rsNodeTTY : (upThis.#rsNodeTTY = NodeTTY.ReadStream(upThis.#fileDescriptor))).setRawMode(isRaw);
+	};
+	async stat() {
+		return new LeafFileInfo(await NodeAsyncFs.stat(this.#path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	};
+	statSync() {
+		return new LeafFileInfo(NodeFs.statSync(this.#path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	};
+	/** @returns {Promise<void>} */
+	sync() {
+		if (!this.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		return new Promise((resolve, reject) => {
+			NodeFs.fsync(this.#fileDescriptor, (err) => {
+				if (err) reject(err);
+				resolve();
+			});
+		});
+	};
+	syncSync() {
+		if (!this.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		NodeFs.fsyncSync(this.#fileDescriptor);
+	};
+	/** @returns {Promise<void>} */
+	syncData() {
+		if (!this.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		return new Promise((resolve, reject) => {
+			NodeFs.fdatasync(this.#fileDescriptor, (err) => {
+				if (err) reject(err);
+				resolve();
+			});
+		});
+	};
+	syncDataSync() {
+		if (!this.#getFd()) {
+			// BadResource
+			throw(new Error(`The stream's underlying resource was closed or consumed`));
+		};
+		NodeFs.fdatasyncSync(this.#fileDescriptor);
 	};
 };
 export const FsFile = LeafFsFile;

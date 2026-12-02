@@ -12,6 +12,7 @@
 	"node:process": typeof import("node:process"),
 	"node:stream": typeof import("node:stream"),
 	"node:timers": typeof import("node:timers"),
+	"node:tty": typeof import("node:tty"),
 	"node:url": typeof import("node:url"),
 	"node:util": typeof import("node:util")
 }} NodeModulesMap */

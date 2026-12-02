@@ -30,19 +30,21 @@ If you're sure a crashing component is intended for a web-compliant environment 
 ### Deno globals
 The Fly Leaf loader can be used if a component expects Deno globals. If provided in releases, you can use the `bell ...` (Belladonna) helper instead.
 
-- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
+- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loader.mjs ...`
+- Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 
 Async-only variants are available as well.
 
-- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.
 

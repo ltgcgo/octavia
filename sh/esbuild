@@ -19,7 +19,7 @@ else
 fi
 case "$selectedRuntime" in
 	"ant")
-		ant --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		ant --input-type=module --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"bun")
 		bun --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
