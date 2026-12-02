@@ -5,7 +5,18 @@
 "use strict";
 
 export function assertString(value) {
-	if (typeof value !== "string") {
-		throw(new TypeError(`Argument must be a string.`));
-	};
+	if (typeof value === "string") return;
+	throw(new TypeError(`Argument must be a string.`));
+};
+
+export function testU8(value) {
+	if (
+		value.constructor === Uint8Array ||
+		value.constructor === Uint8ClampedArray
+	) return true;
+	return false;
+};
+export function assertU8(value) {
+	if (testU8(value)) return;
+	throw(new TypeError(`Argument must be a valid Uint8Array.`));
 };

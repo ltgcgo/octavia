@@ -9,6 +9,10 @@ import {
 	LeafFileInfo
 } from "./translate.mjs";
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import {
+	toByteReadableStreamWHATWG,
+	toByteWritableStreamWHATWG
+} from "../../ra.node/io/stream.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
@@ -53,32 +57,35 @@ export const LeafFsFile = class LeafFsFile {
 	constructor(path, flags = {}) {
 		this[SymbolAsyncReady] = this.#getFh(path, flags);
 	};
+	/** @returns {ReadableStream<Uint8Array>} */
 	get readable() {
 		const upThis = this;
+		if (upThis.#rsWHATWG) return upThis.#rsWHATWG;
 		if (upThis.#closed) {
 			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
 			throw(new Error(`The stream's underlying resource was closed or consumed`));
 		};
-		const stream = upThis.#fileHandle.createReadStream();
+		const stream = (upThis.#rsNodeFile = upThis.#fileHandle.createReadStream());
 		stream.once("close", () => {
 			upThis.close();
 		});
-		return NodeStream.Readable.toWeb(stream);
+		return (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
 	};
+	/** @returns {WritableStream<Uint8Array>} */
 	get writable() {
 		const upThis = this;
+		if (upThis.#wsWHATWG) return upThis.#wsWHATWG;
 		if (upThis.#closed) {
 			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
 			throw(new Error(`The stream's underlying resource was closed or consumed`));
 		};
-		const stream = upThis.#fileHandle.createWriteStream();
+		const stream = (upThis.#wsNodeFile = upThis.#fileHandle.createWriteStream());
 		stream.once("close", () => {
 			upThis.close();
 		});
-		// Maybe add manual data validation here?
-		return NodeStream.Writable.toWeb(stream);
+		return (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
 	};
 	close() {
 		const upThis = this;

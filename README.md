@@ -77,7 +77,7 @@ All supported runtimes listed below have their output verified to be identical t
 | Component | Deno | Ende | Ant | Bun | Node.js 22 LTS |
 | --------- | ---- | ---- | --- | --- | -------------- |
 | `chord.mjs` | ✓ | ✓ |  | ✓ | ✓ |
-| Lyre v2 | ✓ | ✓ | ✓ |  | ✓ |
+| Lyre v2 | ✓ | ✓ |  | ✓ | ✓ |
 | MICC | ✓ | ✓ |  | ✓ | ✓ |
 
 - Certain runtimes do not implement standard web features, as such they require the _Fly Leaf_ initialiser, the _Fly Leaf_ loader, or web API polyfills to function.
