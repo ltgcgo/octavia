@@ -52,31 +52,35 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ltgcgo/stratus:allbase
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: latest
+      #- name: Setup Deno
+        #uses: denoland/setup-deno@v2
+        #with:
+          #deno-version: latest
       - name: Show Deno version
         run: "deno --version"
-      - name: Setup Ende
-        run: "./shx setup/ende"
+      #- name: Setup Ende
+        #run: "./shx setup/ende"
       - name: Show Ende version
         run: "ende --version"
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
+      - name: Show Ant version
+        run: "ant --version"
+      #- name: Setup Bun
+        #uses: oven-sh/setup-bun@v2
+        #with:
+          #bun-version: latest
       - name: Show Bun version
         run: "bun --version"
-      - name: Setup Node.js (eugh, disgusting)
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
+      #- name: Setup Node.js (eugh, disgusting)
+        #uses: actions/setup-node@v7
+        #with:
+          #node-version: '22'
       - name: Show Node.js version (eugh, disgusting)
         run: "node --version"
       - name: Generate data for Octavia
