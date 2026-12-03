@@ -5,6 +5,10 @@
 "use strict";
 
 import {
+	LeafResourceInvalid
+} from "../../common/class/error.mjs";
+
+import {
 	linuxOpenFlags,
 	LeafFileInfo
 } from "../../ra.node/fs/translate.mjs";
@@ -74,9 +78,8 @@ export const LeafFsFile = class LeafFsFile {
 		const upThis = this;
 		if (upThis.#rsWHATWG) return upThis.#rsWHATWG;
 		if (!upThis.#getFd()) {
-			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		const stream = (upThis.#rsNodeFile = NodeFs.createReadStream(upThis.#path, {
 			"fd": upThis.#fileDescriptor
@@ -84,7 +87,8 @@ export const LeafFsFile = class LeafFsFile {
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		const [source, status] = (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
+		const [source, status] = toByteReadableStreamWHATWG(stream);
+		upThis.#rsWHATWG = source;
 		status.finally(() => {
 			upThis.close(internalProof);
 		});
@@ -95,9 +99,8 @@ export const LeafFsFile = class LeafFsFile {
 		const upThis = this;
 		if (upThis.#wsWHATWG) return upThis.#wsWHATWG;
 		if (!upThis.#getFd()) {
-			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		const stream = (upThis.#wsNodeFile = NodeFs.createWriteStream(upThis.#path, {
 			"fd": upThis.#fileDescriptor
@@ -105,7 +108,8 @@ export const LeafFsFile = class LeafFsFile {
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		const [sink, status] = (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
+		const [sink, status] = toByteWritableStreamWHATWG(stream);
+		upThis.#wsWHATWG = sink;
 		status.finally(() => {
 			upThis.close(internalProof);
 		});
@@ -114,8 +118,7 @@ export const LeafFsFile = class LeafFsFile {
 	close(internalToken) {
 		if (this.#closedFd) {
 			if (internalToken === internalProof) return;
-			// BadResource
-			throw(new Error("Bad resource ID"));
+			throw(new LeafResourceInvalid("Bad resource ID"));
 		} else {
 			this.#closeFd();
 			this.#closed = true;
@@ -123,8 +126,7 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	isTerminal() {
 		if (!this.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		return NodeTTY.isatty(this.#fileDescriptor);
 	};
@@ -132,12 +134,10 @@ export const LeafFsFile = class LeafFsFile {
 	setRaw(isRaw, options) {
 		const upThis = this;
 		if (!upThis.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		if (!NodeTTY.isatty(upThis.#fileDescriptor)) {
-			// BadResource
-			throw(new Error(`ENOTTY: Not a typewriter`));
+			throw(new LeafResourceInvalid(`ENOTTY: Not a typewriter`));
 		};
 		(upThis.#rsNodeTTY ? upThis.#rsNodeTTY : (upThis.#rsNodeTTY = NodeTTY.ReadStream(upThis.#fileDescriptor))).setRawMode(isRaw);
 	};
@@ -156,8 +156,7 @@ export const LeafFsFile = class LeafFsFile {
 	/** @returns {Promise<void>} */
 	sync() {
 		if (!this.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		return new Promise((resolve, reject) => {
 			NodeFs.fsync(this.#fileDescriptor, (err) => {
@@ -168,16 +167,14 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	syncSync() {
 		if (!this.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		NodeFs.fsyncSync(this.#fileDescriptor);
 	};
 	/** @returns {Promise<void>} */
 	syncData() {
 		if (!this.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		return new Promise((resolve, reject) => {
 			NodeFs.fdatasync(this.#fileDescriptor, (err) => {
@@ -188,8 +185,7 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	syncDataSync() {
 		if (!this.#getFd()) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		NodeFs.fdatasyncSync(this.#fileDescriptor);
 	};

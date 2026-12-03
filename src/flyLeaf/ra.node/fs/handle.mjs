@@ -10,6 +10,9 @@ import {
 } from "./translate.mjs";
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
 import {
+	LeafResourceInvalid
+} from "../../common/class/error.mjs";
+import {
 	toByteReadableStreamWHATWG,
 	toByteWritableStreamWHATWG
 } from "../../ra.node/io/stream.mjs";
@@ -63,15 +66,15 @@ export const LeafFsFile = class LeafFsFile {
 		const upThis = this;
 		if (upThis.#rsWHATWG) return upThis.#rsWHATWG;
 		if (upThis.#closed) {
-			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		const stream = (upThis.#rsNodeFile = upThis.#fileHandle.createReadStream());
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		const [source, status] = (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
+		const [source, status] = toByteReadableStreamWHATWG(stream);
+		upThis.#rsWHATWG = source;
 		status.finally(() => {
 			upThis.close(internalProof);
 		});
@@ -82,15 +85,15 @@ export const LeafFsFile = class LeafFsFile {
 		const upThis = this;
 		if (upThis.#wsWHATWG) return upThis.#wsWHATWG;
 		if (upThis.#closed) {
-			// BadResource: The stream's underlying resource was closed or consumed
 			// Deno only throws that upon reading though, which just feels like a bad design decision.
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		const stream = (upThis.#wsNodeFile = upThis.#fileHandle.createWriteStream());
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		const [sink, status] = (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
+		const [sink, status] = toByteWritableStreamWHATWG(stream);
+		upThis.#wsWHATWG = sink;
 		status.finally(() => {
 			upThis.close(internalProof);
 		});
@@ -100,8 +103,7 @@ export const LeafFsFile = class LeafFsFile {
 		const upThis = this;
 		if (upThis.#closed) {
 			if (internalToken === internalProof) return;
-			// BadResource
-			throw(new Error("Bad resource ID"));
+			throw(new LeafResourceInvalid("Bad resource ID"));
 		} else {
 			upThis.#closed = true;
 			const fd = upThis.#fileHandle?.fd;
@@ -115,8 +117,7 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	isTerminal() {
 		if (this.#closed) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		return NodeTTY.isatty(this.#fileHandle.fd);
 	};
@@ -124,12 +125,10 @@ export const LeafFsFile = class LeafFsFile {
 	setRaw(isRaw, options) {
 		const upThis = this;
 		if (upThis.#closed) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		if (!NodeTTY.isatty(upThis.#fileHandle.fd)) {
-			// BadResource
-			throw(new Error(`ENOTTY: Not a typewriter`));
+			throw(new LeafResourceInvalid(`ENOTTY: Not a typewriter`));
 		};
 		(upThis.#rsNodeTTY ? upThis.#rsNodeTTY : (upThis.#rsNodeTTY = NodeTTY.ReadStream(upThis.#fileHandle.fd))).setRawMode(isRaw);
 	};
@@ -141,15 +140,13 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	async sync() {
 		if (this.#closed) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		await this.#fileHandle.sync();
 	};
 	async syncData() {
 		if (this.#closed) {
-			// BadResource
-			throw(new Error(`The stream's underlying resource was closed or consumed`));
+			throw(new LeafResourceInvalid(`The stream's underlying resource was closed or consumed`));
 		};
 		await this.#fileHandle.datasync();
 	};
