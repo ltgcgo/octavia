@@ -18,6 +18,8 @@ const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
 const NodeTTY = await importNodeModule("node:tty");
 
+const internalProof = Symbol("InternalProof");
+
 export const LeafFsFile = class LeafFsFile {
 	/** @type {boolean} */
 	#closed = false;
@@ -80,7 +82,7 @@ export const LeafFsFile = class LeafFsFile {
 			"fd": upThis.#fileDescriptor
 		}));
 		stream.once("close", () => {
-			upThis.close();
+			upThis.close(internalProof);
 		});
 		return (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
 	};
@@ -97,13 +99,19 @@ export const LeafFsFile = class LeafFsFile {
 			"fd": upThis.#fileDescriptor
 		}));
 		stream.once("close", () => {
-			upThis.close();
+			upThis.close(internalProof);
 		});
 		return (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
 	};
-	close() {
-		this.#closeFd();
-		this.#closed = true;
+	close(internalToken) {
+		if (this.#closedFd) {
+			if (internalToken === internalProof) return;
+			// BadResource
+			throw(new Error("Bad resource ID"));
+		} else {
+			this.#closeFd();
+			this.#closed = true;
+		};
 	};
 	isTerminal() {
 		if (!this.#getFd()) {

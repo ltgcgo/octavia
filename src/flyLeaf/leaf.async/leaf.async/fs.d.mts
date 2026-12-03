@@ -93,11 +93,11 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	[Symbol.dispose](): void;
 	/** The binary content to read from the file, present in a WHATWG readable stream.
 	*
-	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use, including the other stream. */
 	readable: ReadableStream<Uint8Array>;
 	/** The binary content to write to the file, present in a WHATWG writable stream.
 	*
-	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use, including the other stream. */
 	writable: WritableStream<Uint8Array>;
 	/** Close the file. */
 	close(): void;

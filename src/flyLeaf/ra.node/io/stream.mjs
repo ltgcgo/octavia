@@ -107,7 +107,7 @@ export function toByteWritableStreamWHATWG(sink) {
 			controller = e;
 		},
 		"write": async (chunk, controller) => {
-			if (testU8(value)) {
+			if (testU8(chunk)) {
 				await enqueueWrite(sink, chunk);
 			} else {
 				const err = new TypeError(`I don't know the exact error string here, but shouldn't you supply Uint8Array?`);
@@ -118,9 +118,8 @@ export function toByteWritableStreamWHATWG(sink) {
 	});
 	sink.once("error", (err) => {
 		controller?.error(err);
-	})
+	});
 	sink.once("close", () => {
-		stream.close();
 		controller?.error(blanketReason);
 	});
 	return stream;

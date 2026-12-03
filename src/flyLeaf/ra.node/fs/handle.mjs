@@ -17,8 +17,9 @@ import {
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
-const NodeStream = await importNodeModule("node:stream");
 const NodeTTY = await importNodeModule("node:tty");
+
+const internalProof = Symbol("InternalProof");
 
 export const LeafFsFile = class LeafFsFile {
 	#closed = false;
@@ -68,7 +69,7 @@ export const LeafFsFile = class LeafFsFile {
 		};
 		const stream = (upThis.#rsNodeFile = upThis.#fileHandle.createReadStream());
 		stream.once("close", () => {
-			upThis.close();
+			upThis.close(internalProof);
 		});
 		return (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
 	};
@@ -83,20 +84,25 @@ export const LeafFsFile = class LeafFsFile {
 		};
 		const stream = (upThis.#wsNodeFile = upThis.#fileHandle.createWriteStream());
 		stream.once("close", () => {
-			upThis.close();
+			upThis.close(internalProof);
 		});
 		return (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
 	};
-	close() {
+	close(internalToken) {
 		const upThis = this;
-		if (upThis.#closed) return;
-		upThis.#closed = true;
-		const fd = upThis.#fileHandle?.fd;
-		if (Number.isInteger(fd)) {
-			try {
-				NodeFs.closeSync(fd);
-			} catch (err) {};
-			upThis.#fileHandle = undefined;
+		if (upThis.#closed) {
+			if (internalToken === internalProof) return;
+			// BadResource
+			throw(new Error("Bad resource ID"));
+		} else {
+			upThis.#closed = true;
+			const fd = upThis.#fileHandle?.fd;
+			if (Number.isInteger(fd)) {
+				try {
+					NodeFs.closeSync(fd);
+				} catch (err) {};
+				upThis.#fileHandle = undefined;
+			};
 		};
 	};
 	isTerminal() {
