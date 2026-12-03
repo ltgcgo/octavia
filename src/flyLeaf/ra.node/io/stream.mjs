@@ -5,34 +5,36 @@
 "use strict";
 
 import { toUint8Array } from "../../common/method/transform.mjs";
-import { testU8 } from "../../common/util/typeGuard.mjs";
 
 const blanketReason = new Error(`The stream's underlying resource was closed or consumed`);
 
 /** @param {import("node:fs").ReadStream} source
-* @returns {ReadableStream<Uint8Array>} */
+* @returns {[ReadableStream<Uint8Array>, Promise<void>]} */
 export function toByteReadableStreamWHATWG(source) {
+	let resolve, reject, promise = new Promise((p, r) => {
+		resolve = p;
+		reject = r;
+	});
 	/** @type {AsyncIterator<Buffer, any, void>} */
 	const iterator = source[Symbol.asyncIterator]();
 	let consumedBytes = 0;
 	/** @type {Uint8Array?} */
 	let workView;
-	return new ReadableStream({
+	return [new ReadableStream({
 		"type": "bytes",
 		"cancel": (reason) => {
-			return new Promise((resolve, reject) => {
-				source.close((err) => {
-					if (err == null) {
-						resolve();
-					} else {
-						reject(err);
-					};
-				});
+			source.close((err) => {
+				if (err == null) {
+					resolve();
+				} else {
+					reject(err);
+				};
 			});
 		},
 		"pull": async (controller) => {
 			if (source.closed) {
 				controller.close();
+				resolve();
 				controller.error(blanketReason);
 				return;
 			};
@@ -45,6 +47,7 @@ export function toByteReadableStreamWHATWG(source) {
 					const {value, done} = await iterator.next();
 					if (done) {
 						controller.close();
+						resolve();
 						controller.error(blanketReason);
 						closed = true;
 						break;
@@ -74,7 +77,7 @@ export function toByteReadableStreamWHATWG(source) {
 		}
 	}, {
 		"highWaterMark": 0
-	});
+	}), promise];
 };
 
 /** @param {import("node:fs").WriteStream} sink */
@@ -90,16 +93,22 @@ const enqueueWrite = (sink, chunk) => {
 	});
 };
 /** @param {import("node:fs").WriteStream} sink
-* @returns {WritableStream<Uint8Array>} */
+* @returns {[WritableStream<Uint8Array>, Promise<void>]} */
 export function toByteWritableStreamWHATWG(sink) {
 	/** @type {WritableStreamDefaultController?} */
 	let controller;
+	let resolve, reject, promise = new Promise((p, r) => {
+		resolve = p;
+		reject = r;
+	});
 	const stream = new WritableStream({
-		"abort": () => {
+		"abort": (reason) => {
+			reject(reason);
 			if (sink.closed) return;
 			sink.close();
 		},
 		"close": () => {
+			resolve();
 			if (sink.closed) return;
 			sink.close();
 		},
@@ -107,10 +116,12 @@ export function toByteWritableStreamWHATWG(sink) {
 			controller = e;
 		},
 		"write": async (chunk, controller) => {
-			if (testU8(chunk)) {
-				await enqueueWrite(sink, chunk);
-			} else {
-				const err = new TypeError(`I don't know the exact error string here, but shouldn't you supply Uint8Array?`);
+			try {
+				await enqueueWrite(sink, toUint8Array(
+					chunk,
+					"Expected ArrayBuffer or ArrayBufferView for write chunk"
+				));
+			} catch (err) {
 				controller.error(err);
 				throw(err);
 			};
@@ -122,5 +133,5 @@ export function toByteWritableStreamWHATWG(sink) {
 	sink.once("close", () => {
 		controller?.error(blanketReason);
 	});
-	return stream;
+	return [stream, promise];
 };

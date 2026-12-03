@@ -7,6 +7,10 @@
 export * from "../common/constant/index.mjs";
 export * from "./version.mjs";
 export * from "./buildInfo.mjs";
+
+import LeafErrorsObject from "../common/class/error.mjs"
+export const errors = LeafErrorsObject;
+
 export * from "../ra.node/permission/index.mjs";
 export * from "../ra.node/env/index.mjs";
 export * from "../ra.node/io/index.mjs";

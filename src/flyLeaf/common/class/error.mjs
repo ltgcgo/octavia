@@ -159,8 +159,8 @@ export default new (class LeafErrors {
 	LeafNetworkDisconnected = LeafNetworkDisconnected;
 	NotConnected = LeafNetworkDisconnected;
 
-	LeafNotFound = LeafNotFound;
-	NotFound = LeafNotFound;
+	LeafMissing = LeafMissing;
+	NotFound = LeafMissing;
 
 	LeafUnsupported = LeafUnsupported;
 	NotSupported = LeafUnsupported;

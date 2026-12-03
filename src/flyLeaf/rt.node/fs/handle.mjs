@@ -84,7 +84,11 @@ export const LeafFsFile = class LeafFsFile {
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		return (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
+		const [source, status] = (upThis.#rsWHATWG = toByteReadableStreamWHATWG(stream));
+		status.finally(() => {
+			upThis.close(internalProof);
+		});
+		return source;
 	};
 	/** @returns {WritableStream<Uint8Array>} */
 	get writable() {
@@ -101,7 +105,11 @@ export const LeafFsFile = class LeafFsFile {
 		stream.once("close", () => {
 			upThis.close(internalProof);
 		});
-		return (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
+		const [sink, status] = (upThis.#wsWHATWG = toByteWritableStreamWHATWG(stream));
+		status.finally(() => {
+			upThis.close(internalProof);
+		});
+		return sink;
 	};
 	close(internalToken) {
 		if (this.#closedFd) {

@@ -7,15 +7,19 @@
 import CommonStreamConverters from "../util/consumer.mjs";
 
 /** @returns {Uint8Array} */
-export function toUint8Array(buffer) {
+export function toUint8Array(buffer, errorText = "Argument is not a valid buffer view.") {
 	if (
 		buffer?.buffer instanceof ArrayBuffer &&
 		Number.isSafeInteger(buffer?.byteLength) &&
 		Number.isSafeInteger(buffer?.byteOffset)
 	) {
 		return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+	} else if (
+		buffer instanceof ArrayBuffer
+	) {
+		return new Uint8Array(buffer);
 	} else {
-		throw(new TypeError("Argument is not a valid buffer view."));
+		throw(new TypeError(errorText));
 	};
 };
 
