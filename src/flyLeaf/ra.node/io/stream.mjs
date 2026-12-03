@@ -155,6 +155,9 @@ export function toByteWritableStreamWHATWG(sink) {
 					"Expected ArrayBuffer or ArrayBufferView for write chunk"
 				));
 			} catch (err) {
+				if (
+					err?.code === "EBADF"
+				) return;
 				controller.error(err);
 				throw(err);
 			};

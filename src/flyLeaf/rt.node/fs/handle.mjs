@@ -111,7 +111,7 @@ export const LeafFsFile = class LeafFsFile {
 		});
 		const [sink, status] = toByteWritableStreamWHATWG(stream);
 		upThis.#wsWHATWG = sink;
-		status.finally(() => {
+		status.catch(() => {}).finally(() => {
 			upThis.close(internalProof);
 		});
 		return sink;
