@@ -55,7 +55,9 @@ With Octavia, no longer will you worry about either standard compliance or non-s
 Don't believe our claims regarding environment neutrality? Hope this section changes your mind!
 
 ### Browsers
-> This section is updated manually and irregularly. Automated full coverage test is not yet fully possible, especially for Epiphany and Ladybird.
+> This section is updated manually and irregularly.
+>
+> Octavia typically targets compatibility with the latest Firefox ESR release, as well as the oldest major Chromium release within the last 6 months. Automated full coverage test is not yet fully possible, especially for alternative browsers like Epiphany and Ladybird.
 
 | Browser | Engines | Status | Version |
 | ------- | --------- | ------ | ------- |
@@ -66,22 +68,19 @@ Don't believe our claims regarding environment neutrality? Hope this section cha
 | Servo | SpiderMonkey (Servo) | Supported | 0.5.0 |
 
 ### Runtimes
-> - Node.js is pinned to the newer version between the latest LTS shipped by Debian stable and the latest version supporting `import.meta.main.
-> - Deno is pinned to the latest stable release on version 2.
-> - Tests for all other JS runtimes are run on their respective latest stable release.
-
 [![Validate multiple runtimes](https://github.com/ltgcgo/octavia/actions/workflows/validateRt.yml/badge.svg)](https://github.com/ltgcgo/octavia/actions/workflows/validateRt.yml)
+
+For details on supported runtimes, check out _Fly Leaf_ and the `allbase` image in _Stratus_. Octavia does not care which specific runtime is chosen and used during development, as long as it is supported by Fly Leaf, and runtime-specfic conventions (excluding standards defined by ECMA, W3C, WHATWG and WinterTC, as well as Deno APIs) are not treated as either requirements or priorities.
 
 All supported runtimes listed below have their output verified to be identical to each other, without requiring compatibility layers for APIs of a specific runtime. Node.js requires at least the Fly Leaf conformance script (`vergilius.mjs`) to function, check _Fly Leaf_ for details.
 
 | Component | Deno | Ende | Ant | Bun | Node.js 22 LTS |
 | --------- | ---- | ---- | --- | --- | -------------- |
-| `chord.mjs` | ✓ | ✓ |  | ✓ | ✓ |
-| Lyre v2 | ✓ | ✓ |  | ✓ | ✓ |
-| MICC | ✓ | ✓ |  | ✓ | ✓ |
+| `chord.mjs` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Lyre v2 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| MICC | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 - Certain runtimes do not implement standard web features, as such they require the _Fly Leaf_ initialiser, the _Fly Leaf_ loader, or web API polyfills to function.
-  - Ant.js currently lacks decoding support for various legacy text encodings, causing MICC to crash upon load.
 - Lyre v2 will be retired before Octavia 0.6, which will be replaced by Lyre v3.
 
 ## Supported targets

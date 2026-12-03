@@ -21,9 +21,9 @@ export function toByteReadableStreamWHATWG(source) {
 		reject = r;
 	});
 	/** @type {AsyncIterator<Buffer, any, void>?} */
-	const iterator = source.iterator({
+	const iterator = typeof source.iterator === "function" ? source.iterator({
 		"destroyOnReturn": true
-	});
+	}) : source[Symbol.asyncIterator]();
 	let consumedBytes = 0;
 	/** @type {Uint8Array?} */
 	let workView;
