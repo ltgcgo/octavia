@@ -133,6 +133,9 @@ export const LeafFsFile = class LeafFsFile {
 		(upThis.#rsNodeTTY ? upThis.#rsNodeTTY : (upThis.#rsNodeTTY = NodeTTY.ReadStream(upThis.#fileHandle.fd))).setRawMode(isRaw);
 	};
 	async stat() {
+		if (this.#closed) {
+			throw(new LeafResourceInvalid("Bad resource ID"));
+		};
 		return new LeafFileInfo(await this.#fileHandle.stat({
 			"bigint": false,
 			"throwIfNoEntry": true

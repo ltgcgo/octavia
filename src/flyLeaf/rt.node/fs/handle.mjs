@@ -142,12 +142,18 @@ export const LeafFsFile = class LeafFsFile {
 		(upThis.#rsNodeTTY ? upThis.#rsNodeTTY : (upThis.#rsNodeTTY = NodeTTY.ReadStream(upThis.#fileDescriptor))).setRawMode(isRaw);
 	};
 	async stat() {
+		if (!this.#getFd()) {
+			throw(new LeafResourceInvalid("Bad resource ID"));
+		};
 		return new LeafFileInfo(await NodeAsyncFs.stat(this.#path, {
 			"bigint": false,
 			"throwIfNoEntry": true
 		}));
 	};
 	statSync() {
+		if (!this.#getFd()) {
+			throw(new LeafResourceInvalid("Bad resource ID"));
+		};
 		return new LeafFileInfo(NodeFs.statSync(this.#path, {
 			"bigint": false,
 			"throwIfNoEntry": true

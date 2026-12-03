@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { LeafResourceInvalid } from "../../common/class/error.mjs";
 import { toUint8Array } from "../../common/method/transform.mjs";
 
 const blanketReason = new Error(`The stream's underlying resource was closed or consumed`);
@@ -11,6 +12,7 @@ const blanketReason = new Error(`The stream's underlying resource was closed or 
 /** @param {import("node:fs").ReadStream} source
 * @returns {[ReadableStream<Uint8Array>, Promise<void>]} */
 export function toByteReadableStreamWHATWG(source) {
+	let cancelled = false;
 	let resolve, reject, promise = new Promise((p, r) => {
 		resolve = p;
 		reject = r;
@@ -23,6 +25,7 @@ export function toByteReadableStreamWHATWG(source) {
 	return [new ReadableStream({
 		"type": "bytes",
 		"cancel": (reason) => {
+			cancelled = true;
 			source.close((err) => {
 				if (err == null) {
 					resolve();
@@ -32,6 +35,9 @@ export function toByteReadableStreamWHATWG(source) {
 			});
 		},
 		"pull": async (controller) => {
+			if (cancelled) {
+				throw(new LeafResourceInvalid("The text here is unknown. Reports welcome on making this match."));
+			};
 			if (source.closed) {
 				controller.close();
 				resolve();
@@ -44,17 +50,21 @@ export function toByteReadableStreamWHATWG(source) {
 			) {
 				let closed = false;
 				while (true) {
-					const {value, done} = await iterator.next();
-					if (done) {
-						controller.close();
-						resolve();
-						controller.error(blanketReason);
-						closed = true;
-						break;
+					try {
+						const {value, done} = await iterator.next();
+						if (done) {
+							controller.close();
+							resolve();
+							controller.error(blanketReason);
+							closed = true;
+							break;
+						};
+						if (!value) continue;
+						consumedBytes = 0;
+						workView = toUint8Array(value);
+					} catch (err) {
+						throw(new LeafResourceInvalid("The text here is unknown. Reports welcome on making this match."));
 					};
-					if (!value) continue;
-					consumedBytes = 0;
-					workView = toUint8Array(value);
 					break;
 				};
 				if (closed) return;
