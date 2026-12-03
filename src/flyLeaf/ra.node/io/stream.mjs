@@ -9,6 +9,9 @@ import { toUint8Array } from "../../common/method/transform.mjs";
 
 const blanketReason = new Error(`The stream's underlying resource was closed or consumed`);
 
+/** @type {WeakMap<import("node:fs").ReadStream, true>} */
+export const ClosedReadable = new WeakMap();
+
 /** @param {import("node:fs").ReadStream} source
 * @returns {[ReadableStream<Uint8Array>, Promise<void>]} */
 export function toByteReadableStreamWHATWG(source) {
@@ -17,29 +20,49 @@ export function toByteReadableStreamWHATWG(source) {
 		resolve = p;
 		reject = r;
 	});
-	/** @type {AsyncIterator<Buffer, any, void>} */
-	const iterator = source[Symbol.asyncIterator]();
+	/** @type {AsyncIterator<Buffer, any, void>?} */
+	const iterator = source.iterator({
+		"destroyOnReturn": true
+	});
 	let consumedBytes = 0;
 	/** @type {Uint8Array?} */
 	let workView;
+	/** @type {ReadableByteStreamController?} */
+	//let controller;
 	return [new ReadableStream({
 		"type": "bytes",
+		/* "start": (e) => {
+			controller = e;
+		}, */
 		"cancel": (reason) => {
 			cancelled = true;
-			source.close((err) => {
-				if (err == null) {
-					resolve();
-				} else {
-					reject(err);
-				};
+			return new Promise(async (aye) => {
+				// The runtime doesn't register this at all.
+				//controller.error(new TypeError("ReadableStream is locked or disturbed"));
+				ClosedReadable.set(source, true);
+				source.destroy();
+				await iterator.return();
+				source.close((err) => {
+					if (
+						err == null ||
+						err.code === "ERR_STREAM_PREMATURE_CLOSE" ||
+						err.code === "EBADF"
+					) {
+						resolve();
+					} else {
+						reject(err);
+					};
+					aye();
+				});
 			});
 		},
 		"pull": async (controller) => {
 			if (cancelled) {
-				throw(new LeafResourceInvalid("The text here is unknown. Reports welcome on making this match."));
+				throw(new LeafResourceInvalid("Cannot read body as underlying resource unavailable"));
 			};
 			if (source.closed) {
 				controller.close();
+				await iterator.return();
 				resolve();
 				controller.error(blanketReason);
 				return;
@@ -52,7 +75,7 @@ export function toByteReadableStreamWHATWG(source) {
 				while (true) {
 					try {
 						const {value, done} = await iterator.next();
-						if (done) {
+						if (done || cancelled) {
 							controller.close();
 							resolve();
 							controller.error(blanketReason);
@@ -63,7 +86,7 @@ export function toByteReadableStreamWHATWG(source) {
 						consumedBytes = 0;
 						workView = toUint8Array(value);
 					} catch (err) {
-						throw(new LeafResourceInvalid("The text here is unknown. Reports welcome on making this match."));
+						throw(new LeafResourceInvalid("Cannot read body as underlying resource unavailable"));
 					};
 					break;
 				};

@@ -13,6 +13,7 @@ import {
 	LeafFileInfo
 } from "../../ra.node/fs/translate.mjs";
 import {
+	ClosedReadable,
 	toByteReadableStreamWHATWG,
 	toByteWritableStreamWHATWG
 } from "../../ra.node/io/stream.mjs";
@@ -116,12 +117,18 @@ export const LeafFsFile = class LeafFsFile {
 		return sink;
 	};
 	close(internalToken) {
-		if (this.#closedFd) {
+		const upThis = this;
+		if (
+			upThis.#closedFd ||
+			upThis.#rsNodeFile?.destroyed ||
+			upThis.#rsNodeFile?.closed ||
+			ClosedReadable.has(upThis.#rsNodeFile)
+		) {
 			if (internalToken === internalProof) return;
 			throw(new LeafResourceInvalid("Bad resource ID"));
 		} else {
-			this.#closeFd();
-			this.#closed = true;
+			upThis.#closeFd();
+			upThis.#closed = true;
 		};
 	};
 	isTerminal() {

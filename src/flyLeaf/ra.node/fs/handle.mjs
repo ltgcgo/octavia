@@ -13,6 +13,7 @@ import {
 	LeafResourceInvalid
 } from "../../common/class/error.mjs";
 import {
+	ClosedReadable,
 	toByteReadableStreamWHATWG,
 	toByteWritableStreamWHATWG
 } from "../../ra.node/io/stream.mjs";
@@ -101,7 +102,12 @@ export const LeafFsFile = class LeafFsFile {
 	};
 	close(internalToken) {
 		const upThis = this;
-		if (upThis.#closed) {
+		if (
+			upThis.#closed ||
+			upThis.#rsNodeFile?.destroyed ||
+			upThis.#rsNodeFile?.closed ||
+			ClosedReadable.has(upThis.#rsNodeFile)
+		) {
 			if (internalToken === internalProof) return;
 			throw(new LeafResourceInvalid("Bad resource ID"));
 		} else {
