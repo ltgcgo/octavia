@@ -11,7 +11,7 @@ export * from "../ra.ant/buildInfo.mjs";
 import LeafErrorsObject from "../common/class/error.mjs"
 export const errors = LeafErrorsObject;
 
-export * from "../rt.node/permission/index.mjs";
+export * from "../common/util/permBaseFull.mjs";
 export * from "../ra.node/env/index.mjs";
 export * from "../rt.node/io/index.mjs";
 export * from "../rt.node/fs/index.mjs";

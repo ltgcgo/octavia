@@ -58,9 +58,10 @@ Octavia will now dynamically load additional demos if available. [See the credit
 
 ## Used open assets
 ### Toolchain
-- esbuild
-- Hyacinth
-- shx
+- [esbuild](https://github.com/evanw/esbuild)
+- [Fly Leaf](https://github.com/ltgcgo/fly-leaf)
+- [Hyacinth](https://github.com/ltgcgo/hyacinth)
+- [shx](https://github.com/ltgcgo/shx)
 
 ### Libraries
 - [AlpineJS](https://alpinejs.dev) (MIT License)

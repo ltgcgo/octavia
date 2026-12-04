@@ -20,9 +20,9 @@
 	console.debug(`Parent process ID: ${Deno?.pid ?? "Not supplied"}`);
 	console.debug(`Process ID: ${Deno?.ppid ?? "Not supplied"}`);
 	console.debug(`Has colour: ${typeof Deno?.noColor === "boolean" ? (Deno.noColor ? "No" : "Yes") : "Not supplied"}`);
-	console.debug(`Arguments: ${Deno?.args.length > 0 ? "\"" + Deno?.args?.join("\" \"") + "\"" : "Not supplied"}`);
+	console.debug(`Arguments: ${Deno?.args?.length > 0 ? "\"" + Deno?.args?.join("\" \"") + "\"" : "Not supplied"}`);
 	console.debug(`Script location: ${Deno?.mainModule ?? "Not supplied"}`);
-	Deno?.unrefTimer(setTimeout(() => {
+	Deno?.unrefTimer && Deno.unrefTimer(setTimeout(() => {
 		console.debug("This line should NEVER be printed.");
 	}, 2000));
 };

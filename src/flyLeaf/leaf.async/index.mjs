@@ -24,7 +24,7 @@ if (self.Ende) {
 	flyLeafGlobals = await import("../ra.ant/index.mjs");
 } else if (self.tjs) {
 	selectedBackend = "Txiki";
-	//flyLeafGlobals = await import("../ra.txiki/index.mjs");
+	flyLeafGlobals = await import("../ra.txiki/index.mjs");
 } else if (self.Bun) {
 	selectedBackend = "Bun";
 	flyLeafGlobals = await import("../ra.bun/index.mjs");
