@@ -190,8 +190,12 @@ export class LeafCommand<T extends LeafCommandOptions> {
 	*
 	* Standard input cannot be set to piped mode, or this method will throw immediately. */
 	output(): T["stdin"] extends "piped" ? Throws<TypeError, never> : Promise<LeafCommandOutput<"output", T>>;
-	/** Run the declared command. */
+	/** Run the declared command.
+	*
+	* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
 	spawn(): LeafChildProcess<T>;
+	/** The more deliverable equivalent of `spawn`. */
+	leafSpawn(): Promise<LeafChildProcess<T>>;
 	constructor(command: string|URL, options?: T);
 }
 /** Declaration of a reusable command. */
@@ -203,12 +207,24 @@ export const Command: typeof LeafCommand;
 * @param pid Target process ID.
 * @param signal The signal to send. */
 export function kill(pid: number, signal?: LeafSystemSignal|number): void;
-/** Run a command directly as a child process. Deprecated by Deno. */
+/** Run a command directly as a child process. Deprecated by Deno.
+*
+* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
 export function run<T extends LeafChildRunOptions>(details: T): LeafChildRunInstance<T>;
-/** Run a command directly as a child process. Unstable for Deno, a functional replacement of `run`. */
+/** The more deliverable equivalent of `run`. */
+export function leafRun<T extends LeafChildRunOptions>(details: T): Promise<LeafChildRunInstance<T>>;
+/** Run a command directly as a child process. Unstable for Deno, a functional replacement of `run`.
+*
+* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
 export function spawn<T extends LeafCommandOptions>(command: string|URL, options?: T): LeafChildProcess<T>;
-/** Run a command directly as a child process. Unstable for Deno, a functional replacement of `run`. */
+/** Run a command directly as a child process. Unstable for Deno, a functional replacement of `run`.
+*
+* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
 export function spawn<T extends LeafCommandOptions>(command: string|URL, args: string[], options?: Omit<T, "args">): LeafChildProcess<T>;
+/** The more deliverable equivalent of `spawn`. */
+export function leafSpawn<T extends LeafCommandOptions>(command: string|URL, options?: T): Promise<LeafChildProcess<T>>;
+/** The more deliverable equivalent of `spawn`. */
+export function leafSpawn<T extends LeafCommandOptions>(command: string|URL, args: string[], options?: Omit<T, "args">): Promise<LeafChildProcess<T>>;
 /** Run a command directly as a child process, then collect its output upon finishing. Unstable for Deno. */
 export function spawnAndWait<T extends LeafCommandOptions>(command: string|URL, options?: T): Promise<LeafCommandOutput<"output", T>>;
 /** Run a command directly as a child process, then collect its output upon finishing. Unstable for Deno. */

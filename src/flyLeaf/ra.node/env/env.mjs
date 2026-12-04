@@ -32,7 +32,17 @@ const LeafEnv = class LeafEnv {
 		NodeProcess.env[key] = value;
 	};
 	toObject() {
-		return new LeafEnvSnapshot(NodeProcess.env);
+		let shouldCapitalise = false;
+		switch (NodeProcess.platform) {
+			case "win32": {
+				shouldCapitalise = true;
+				break;
+			};
+		};
+		return new LeafEnvSnapshot(
+			NodeProcess.env,
+			shouldCapitalise
+		);
 	};
 };
 

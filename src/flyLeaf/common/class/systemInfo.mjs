@@ -6,16 +6,19 @@
 
 /** @extends {Record<string, string>} */
 export class LeafEnvSnapshot {
-	/** @param {Iterable<[string, string]>|Record<string, string>} source */
-	constructor(source) {
+	/** @param {Iterable<[string, string]>|Record<string, string>} source
+	* @param {boolean} forceCapitalisation */
+	constructor(source, forceCapitalisation = false) {
 		if (source) {
 			if (typeof source[Symbol.iterator] === "function") {
 				for (const [key, value] of source) {
-					this[key] = value;
+					const actualKey = forceCapitalisation ? key.toUpperCase() : key;
+					this[actualKey] = value;
 				};
 			} else {
 				for (const key in source) {
-					this[key] = source[key];
+					const actualKey = forceCapitalisation ? key.toUpperCase() : key;
+					this[actualKey] = source[key];
 				};
 			};
 		};

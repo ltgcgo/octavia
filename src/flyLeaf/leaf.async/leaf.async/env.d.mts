@@ -225,14 +225,21 @@ export type Version = LeafVersion;
 /** The Deno version object extended by Fly Leaf. */
 export const version: LeafVersion;
 
+/** All possible supported processor architectures in the LLVM format. */
+export type LeafArchLLVM = "arm"|"armeb"|"aarch64"|"aarch64_be"|"loongarch64"|"mips"|"mipsel"|"mips64"|"mips64el"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"systemz"|"wasm32"|"x86"|"x86_64";
+/** All possible supported processor architectures in the LTGC format. */
+export type LeafArchLTGC = "arm32"|"arm32be"|"arm64"|"arm64be"|"loong64"|"mips"|"mipsle"|"mips64"|"mips64le"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"s390"|"s390x"|"wasm32"|"x86"|"amd64";
+/** All possible supported operating systems in the Deno format. */
+export type LeafOSID = "aix"|"android"|"cygwin"|"darwin"|"freebsd"|"haiku"|"illumos"|"linux"|"netbsd"|"openbsd"|"solaris"|"windows";
+
 /** The Deno build information object. */
 declare interface DenoBuildInfo {
 	/** Processor architecture of the current machine in the LLVM format.
 	*
 	* Fly Leaf permits way more than the original runtime, because it allows Deno code to be run on not just `aarch64` and `x86_64`. */
-	arch: "arm"|"armeb"|"aarch64"|"aarch64_be"|"loongarch64"|"mips"|"mipsel"|"mips64"|"mips64el"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"systemz"|"wasm32"|"x86"|"x86_64";
+	arch: LeafArchLLVM;
 	/** Operating system ID of the current machine. */
-	os: "aix"|"android"|"cygwin"|"darwin"|"freebsd"|"haiku"|"illumos"|"linux"|"netbsd"|"openbsd"|"solaris"|"windows";
+	os: LeafOSID;
 	/** Unknown attribute that's always false. Set to `boolean` here in case this does not satisfy the real Deno build object. */
 	standalone: boolean;
 	/** Compile target specifier in the LLVM format.
@@ -251,7 +258,7 @@ declare interface DenoBuildInfo {
 /** The Deno build information object extended by Fly Leaf. */
 declare interface LeafBuildInfo extends DenoBuildInfo {
 	/** The processor architecture of the current machine in LTGC format. */
-	archNormal?: "arm32"|"arm32be"|"arm64"|"arm64be"|"loong64"|"mips"|"mipsle"|"mips64"|"mips64le"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"s390"|"s390x"|"wasm32"|"x86"|"amd64";
+	archNormal?: LeafArchLTGC;
 }
 /** The Deno build information object extended by Fly Leaf. */
 export type BuildInfo = LeafBuildInfo;

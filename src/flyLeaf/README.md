@@ -20,6 +20,8 @@ Looking for runtime container images without Fly Leaf bundled? Check out Stratus
 ## Quick Start
 Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
 
+Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf. If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*` alternatives with more or less the same surface will be introduced.
+
 ### Conformance without shims
 If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to use the conformance script without Fly Leaf.
 

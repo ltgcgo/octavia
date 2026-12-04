@@ -13,16 +13,16 @@ import {
 export default class LeafBuildInfo {
 	/** @type {string} */
 	target;
-	/** @type {string} */
+	/** @type {import("../../leaf.async/index.d.mts").LeafArchLLVM} */
 	arch;
-	/** @type {string} */
+	/** @type {import("../../leaf.async/index.d.mts").LeafOSID} */
 	os;
 	/** @type {string} */
 	vendor; // The most pointless property.
 	/** @type {string?} */
 	env;
 	standalone = false;
-	/** @type {string} */
+	/** @type {import("../../leaf.async/index.d.mts").LeafArchLTGC} */
 	archNormal;
 	/** @param {string} os
 	* @param {string} arch
