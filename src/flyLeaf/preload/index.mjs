@@ -13,6 +13,8 @@ export default async function loadGlobal(LeafInstance) {
 	if (!globalThis.self) globalThis.self = globalThis;
 	if (!self.window) self.window = self;
 
+	self.Leaf = Leaf;
+
 	if (self.Ende) {
 		if (!self.Deno) {
 			self.Deno = self.Ende;

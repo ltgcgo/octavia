@@ -8,6 +8,8 @@ const Deno = self.Deno ?? self.Ende;
 
 export * from "../../ra.deno/process/index.mjs";
 
+export const spawnAndAwaitSync = Deno.spawnAndAwaitSync;
+
 // Polyfill not yet implemented.
 export const run = Deno.run ?? function run() {
 	throw(new Error(`Not yet implemented.`));
