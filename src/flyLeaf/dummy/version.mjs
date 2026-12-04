@@ -1,8 +1,9 @@
 "use strict";
 
+/** @import {} from "../loader/index.d.mts" */
+
 {
 	// Oh hey, Deno autocomplete without Deno!
-	/** @type {import("../leaf.full/index.d.mts").default} */
 	const Deno = self.Deno;
 	console.debug(`--- Deno version ---`);
 	console.debug(`API version: ${Deno?.version?.deno ?? "Not supplied"}`);

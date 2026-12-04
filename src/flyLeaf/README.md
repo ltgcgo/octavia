@@ -20,7 +20,7 @@ Looking for runtime container images without Fly Leaf bundled? Check out Stratus
 ## Quick Start
 Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
 
-Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless it uses Node.js paradigms. If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*` alternatives with more or less the same surface will be introduced.
+Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless Deno uses Node.js paradigms. If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*` alternatives with more or less the same surface will be introduced.
 
 ### Conformance without shims
 If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to use the conformance script without Fly Leaf.
@@ -47,6 +47,20 @@ Async-only variants are available as well.
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+
+Directly using Fly Leaf types is possible as well.
+```js
+// The async-only variant.
+/** @import {} from "./libs/fly-leaf@ltgcgo/loadAsync.d.mts" */
+// The full variant.
+/** @import {} from "./libs/fly-leaf@ltgcgo/loader.d.mts" */
+```
+```ts
+// The async-only variant.
+import from "./libs/fly-leaf@ltgcgo/loadAsync.d.mts";
+// The full variant.
+import from "./libs/fly-leaf@ltgcgo/loader.d.mts";
+```
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.
 

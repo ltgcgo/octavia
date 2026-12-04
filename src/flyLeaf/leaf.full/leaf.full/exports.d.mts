@@ -127,8 +127,8 @@ export {
 	LeafStdIoMode, NodeStdIoMode,
 
 	kill,
-	run,
-	spawn,
+	run, leafRun,
+	spawn, leafSpawn,
 	spawnAndWait
 } from "../leaf.async/process.d.mts";
 

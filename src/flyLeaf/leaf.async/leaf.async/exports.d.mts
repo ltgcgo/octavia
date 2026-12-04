@@ -52,7 +52,7 @@ export {
 	LeafStdIoMode, NodeStdIoMode,
 
 	kill,
-	run,
-	spawn,
+	run, leafRun,
+	spawn, leafSpawn,
 	spawnAndWait
 } from "./process.d.mts";
