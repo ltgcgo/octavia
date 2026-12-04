@@ -47,7 +47,7 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	/**  */
 	writeSync(buffer: Uint8Array): number;
 }
-export type FsFile = LeafFsFile;
+export const FsFile: typeof LeafFsFile;
 
 /** The synchronous variant of `chmod`. */
 export function chmodSync(path: string|URL, mode: number): void;

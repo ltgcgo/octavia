@@ -159,7 +159,7 @@ export class LeafPermStatus extends EventTarget {
 		options?: EventListenerOptions|boolean
 	): void;
 }
-export type PermissionStatus = LeafPermStatus;
+export const PermissionStatus: LeafPermStatus;
 
 /** The Deno permissions API, which is based on the web [permissions API](https://developer.mozilla.org/en-US/docs/Web/API/Permissions_API) but adapted for non-browser uses.
 *
@@ -176,7 +176,7 @@ export class LeafPermissions {
 	/** Revoke a permission. */
 	revoke(details: LeafPermDetails): Promise<LeafPermStatus>;
 }
-export type Permissions = LeafPermissions;
+export const Permissions: LeafPermissions;
 
 /** Individual synchronous hooks communicating with the native runtime. */
 export type LeafPermHookMethodSync = (details: LeafPermDetails) => LeafPermStatus;

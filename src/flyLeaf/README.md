@@ -57,9 +57,9 @@ Directly using Fly Leaf types is possible as well.
 ```
 ```ts
 // The async-only variant.
-import from "./libs/fly-leaf@ltgcgo/loadAsync.d.mts";
+import "./libs/fly-leaf@ltgcgo/loadAsync.d.mts";
 // The full variant.
-import from "./libs/fly-leaf@ltgcgo/loader.d.mts";
+import "./libs/fly-leaf@ltgcgo/loader.d.mts";
 ```
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.

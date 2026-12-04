@@ -128,7 +128,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	write(buffer: Uint8Array): Promise<number>;
 }
-export type FsFile = LeafFsFile;
+export const FsFile: typeof LeafFsFile;
 
 /** Options for temporary entity creation. */
 export interface LeafMakeTempOptions {

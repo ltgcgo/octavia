@@ -21,7 +21,7 @@ export class LeafPermissions extends LeafPermissionsAsync {
 	/** The synchronous variant of `revoke`. */
 	revokeSync(details: LeafPermDetails): LeafPermStatus;
 }
-export type Permissions = LeafPermissions;
+export const Permissions: LeafPermissions;
 
 /** The Deno permissions API, which is based on the web [permissions API](https://developer.mozilla.org/en-US/docs/Web/API/Permissions_API) but adapted for non-browser uses.
 *
