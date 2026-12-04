@@ -12,12 +12,13 @@ import {
 export const LeafPermStatus = LeafPermStatusI;
 export const PermissionStatus = LeafPermStatus;
 
+// The parent isn't directly loaded anyway.
+delete LeafPermissionsBaseline.prototype.querySync;
+delete LeafPermissionsBaseline.prototype.requestSync;
+delete LeafPermissionsBaseline.prototype.revokeSync;
 export const LeafPermissions = class LeafPermissions extends LeafPermissionsBaseline {
 	constructor(hooks) {
 		super(hooks);
-		delete this.querySync;
-		delete this.requestSync;
-		delete this.revokeSync;
 	};
 };
 export const Permissions = LeafPermissions;
