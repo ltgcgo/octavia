@@ -13,7 +13,6 @@ import { LeafMissing, LeafPermDenied } from "../../common/class/error.mjs";
 import { IsPathAbsolute } from "../../common/class/matchers.mjs";
 
 const NodeFs = await importNodeModule("node:fs");
-const NodeAsyncFs = NodeFs.promises;
 const NodePath = await importNodeModule("node:path");
 
 /** @type {Map<import("../../leaf.full/index.d.mts").LeafStdIoMode, "pipe"|"inherit"|"ignore">} */
