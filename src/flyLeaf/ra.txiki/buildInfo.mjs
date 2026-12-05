@@ -5,7 +5,9 @@
 "use strict";
 
 import LeafBuildInfo from "../common/class/buildInfo.mjs";
+import { guessArch, guessOs } from "../common/util/platformDetect.mjs";
 
 export const build = new LeafBuildInfo(
-
+	await guessOs(),
+	await guessArch()
 );
