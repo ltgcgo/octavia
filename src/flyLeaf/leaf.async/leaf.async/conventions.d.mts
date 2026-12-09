@@ -2,6 +2,7 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+/** An object that could be closed. */
 export interface DisposableObject {
 	close(): void;
 }
@@ -16,6 +17,13 @@ export interface ExtendedReadableByteStream extends ReadableStream<Uint8Array> {
 	json(): Promise<any>; // Cannot write recursive types.
 	/** Consumes the stream, and return its content as a buffered text. Can only be used once, and not with other consuming methods. */
 	text(): Promise<string>;
+}
+/** A referrable object. */
+export interface ReferrableObject {
+	/** Until the object is closed or freed, it should block the event loop from finishing. */
+	readonly ref?: () => void;
+	/** The event loop can finish regardless of the state of the object. */
+	readonly unref?: () => void;
 }
 /** Do not use this interface in your code. This interface does not actually exist. Its entire use is to signal errors, and potentially prevent invalid code from building in the first place.
 * @deprecated */

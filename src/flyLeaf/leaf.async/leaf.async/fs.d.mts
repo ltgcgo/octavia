@@ -106,7 +106,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	lock(exclusive?: boolean): Promise<void>;
 	/**  */
-	read(buffer: Uint8Array): Promise<number|null>;
+	readonly read?: (buffer: Uint8Array) => Promise<number|null>;
 	/**  */
 	seek(offset: number|bigint, whence: LeafSeekMode): Promise<number>;
 	/** Same as `LeafStandardTeleTypeInput.setRaw`. */
@@ -126,7 +126,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	utime(atime: number|Date, mtime: number|Date): Promise<void>;
 	/**  */
-	write(buffer: Uint8Array): Promise<number>;
+	readonly write?: (buffer: Uint8Array) => Promise<number>;
 }
 export const FsFile: typeof LeafFsFile;
 

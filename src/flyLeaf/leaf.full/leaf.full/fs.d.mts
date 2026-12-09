@@ -27,7 +27,7 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	/**  */
 	lockSync(exclusive?: boolean): void;
 	/**  */
-	readSync(buffer: Uint8Array): number|null;
+	readonly readSync?: (buffer: Uint8Array) => number|null;
 	/**  */
 	seekSync(offset: number|bigint, whence: LeafSeekMode): number;
 	/** The synchronous variant of `stat`. */
@@ -45,7 +45,7 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	/**  */
 	utimeSync(atime: number|Date, mtime: number|Date): void;
 	/**  */
-	writeSync(buffer: Uint8Array): number;
+	readonly writeSync?: (buffer: Uint8Array) => number;
 }
 export const FsFile: typeof LeafFsFile;
 

@@ -1,6 +1,8 @@
 # Fly Leaf
 > [_Grief is the price we may pay. With flying leaves, sparks, thorns and ember, we may not have to._](https://www.fimfiction.net/story/353594/grief-is-the-price-we-pay)
 
+> [I JUST WANT MY DINOSAUR BACK. You cannot just `Deno.exit(0)` an entire runtime.](https://blog.webb.page/WM-105)
+
 > **Warning**
 >
 > _Fly Leaf_ is not yet ready for prime time. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository.
@@ -15,7 +17,7 @@ _Fly Leaf_ makes all runtimes report as `Deno 2.9.8`, which is the current compa
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
-Looking for runtime container images without Fly Leaf bundled? Check out Stratus([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
+Looking for runtime container images without Fly Leaf bundled? Check out Stratus ([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
 
 ## Quick Start
 Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
