@@ -15,13 +15,13 @@ import {
 	LeafCommand as LeafCommandFull
 } from "../../rt.bun/index.mjs";
 
+delete LeafCommandFull.prototype.outputSync;
 /** @template {import("../../leaf.full/index.d.mts").LeafCommandOptions} T */
 export const LeafCommand = class LeafCommand extends LeafCommandFull {
 	/** @param {string|URL} command
 	* @param {T} options */
 	constructor(command, options) {
 		super(command, options);
-		delete this.outputSync;
 	};
 };
 export const Command = LeafCommand;

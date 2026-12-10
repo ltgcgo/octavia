@@ -107,6 +107,12 @@ export {
 export type * from "./fs.d.mts";
 export * from "./fs.d.mts";
 
+export type * from "../leaf.async/net.d.mts";
+export * from "../leaf.async/net.d.mts";
+
+export type * from "../leaf.async/web.d.mts";
+export * from "../leaf.async/web.d.mts";
+
 export {
 	LeafChildProcess, ChildProcess,
 	LeafChildRunFailStatusLegacy,

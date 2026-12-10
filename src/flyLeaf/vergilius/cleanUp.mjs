@@ -179,6 +179,11 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		"worker_threads",
 		"zlib"
 	]);
+	removeProperties(thisTarget.WebSocket, [
+		"on",
+		"once",
+		"off"
+	]); // Ant-specific
 	if (!getAllowOldWeb()) {
 		// Remove certain deprecated web features
 		/* removeProperties(thisTarget, [

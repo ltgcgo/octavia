@@ -31,6 +31,12 @@ export * from "./io.d.mts";
 export type * from "./fs.d.mts";
 export * from "./fs.d.mts";
 
+export type * from "./net.d.mts";
+export * from "./net.d.mts";
+
+export type * from "./web.d.mts";
+export * from "./web.d.mts";
+
 //export type * from "./process.d.mts";
 export {
 	LeafChildProcess, ChildProcess,
