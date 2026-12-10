@@ -53,6 +53,18 @@ declare global {
 		export type SymlinkOptions = LeafTypes.SymlinkOptions;
 		export type WatchOptions = LeafTypes.WatchOptions;
 		export type WriteFileOptions = LeafTypes.WriteFileOptions;
+		// Web server.
+		export type HttpServer<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.HttpServer<T>;
+		/** @deprecated */export type ServeDefaultExport = LeafTypes.ServeDefaultExport;
+		export type ServeHandler<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.ServeHandler<T>;
+		export type ServeHandlerInfo<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.ServeHandlerInfo<T>;
+		export type ServeInit<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.ServeInit<T>;
+		export type ServeOptions<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.ServeOptions<T>;
+		export type ServeTcpOptions = LeafTypes.ServeTcpOptions;
+		export type ServeUnixOptions = LeafTypes.ServeUnixOptions;
+		export type ServeVsockOptions = LeafTypes.ServeVsockOptions;
+		export type UpgradeWebSocketOptions = LeafTypes.UpgradeWebSocketOptions;
+		export type WebSocketUpgrade = LeafTypes.WebSocketUpgrade;
 		// Child process.
 		export type ChildProcess = LeafTypes.ChildProcess;
 		export type CommandOptions = LeafTypes.CommandOptions;

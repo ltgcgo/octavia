@@ -123,7 +123,10 @@ export interface LeafServeDenoOptionsVM extends LeafServeDenoOptionsBase<LeafAdd
 export type ServeVsockOptions = LeafServeDenoOptionsVM;
 
 /** An instance of HTTP server.
+* - On Ant, Bun, Deno, Ende and Txiki.js, this is backed by their respective web-first `serve` implementations.
+* - On Node.js, this is backed by `node:http`.
 *
+* The behaviour also differs between runtimes.
 * - On Deno, Ende, Bun, Node.js and Txiki.js, requests are fully duplex, so response bodies can be sent before request bodies end. Note that the same doesn't apply to `fetch` on Txiki.js.
 * - On Ant, incomplete request bodies block responses from being sent, making bidirectional request tunnels unfeasible. Note that `fetch` with request body streams will likely cause throws on Ant. */
 export interface LeafServerHTTP<T extends LeafAddress = LeafAddressIP> extends AsyncDisposable, ReferrableObject {
