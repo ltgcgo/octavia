@@ -43,6 +43,7 @@ declare global {
 		export type FileInfo = LeafTypes.FileInfo;
 		export type FsEvent = LeafTypes.FsEvent;
 		export type FsEventFlag = LeafTypes.FsEventFlag;
+		export type FsFile = LeafTypes.LeafFsFile;
 		export type FsWatcher = LeafTypes.FsWatcher;
 		export type MakeTempOptions = LeafTypes.MakeTempOptions;
 		export type MkdirOptions = LeafTypes.MkdirOptions;
@@ -105,12 +106,25 @@ declare global {
 		export type LeafSymlinkOptions = LeafTypes.LeafSymlinkOptions;
 		export type LeafWatchOptions = LeafTypes.LeafWatchOptions;
 		export type LeafWriteFileOptions = LeafTypes.LeafWriteFileOptions;
+		// Web server.
+		export type LeafAcceptedWS = LeafTypes.LeafAcceptedWS;
+		export type LeafAcceptWSOptions = LeafTypes.LeafAcceptWSOptions;
+		export type LeafRequestContext<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.LeafRequestContext<T>;
+		export type LeafRequestHandler<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.LeafRequestHandler<T>;
+		export type LeafRequestHandlerBasic = LeafTypes.LeafRequestHandlerBasic;
+		export type LeafRequestHandlerWrapped<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.LeafRequestHandlerWrapped<T>;
+		export type LeafServeDenoOptionsBase<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.LeafServeDenoOptionsBase<T>;
+		export type LeafServeDenoOptionsDS = LeafTypes.LeafServeDenoOptionsDS;
+		export type LeafServeDenoOptionsTCP = LeafTypes.LeafServeDenoOptionsTCP;
+		export type LeafServeDenoOptionsVM = LeafTypes.LeafServeDenoOptionsVM;
+		export type LeafServerHTTP<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.LeafServerHTTP<T>;
+		/** @deprecated */export type LeafServerlessModuleExport = LeafTypes.LeafServerlessModuleExport;
 		// Child process.
 		export type LeafChildRunOptions = LeafTypes.LeafChildRunOptions;
 		export type LeafCommandOptions = LeafTypes.LeafCommandOptions;
-		export type LeafCommandOutput = LeafTypes.LeafCommandOutput;
-		export type LeafCommandFailedOutput = LeafTypes.LeafCommandFailedOutput;
-		export type LeafCommandPassedOutput = LeafTypes.LeafCommandPassedOutput;
+		export type LeafCommandOutput<execType extends LeafTypes.LeafRunTypes, T extends LeafTypes.LeafCommandDetailsCommon> = LeafTypes.LeafCommandOutput<execType, T>;
+		export type LeafCommandFailedOutput<execType extends LeafTypes.LeafRunTypes, T extends LeafTypes.LeafCommandDetailsCommon> = LeafTypes.LeafCommandFailedOutput<execType, T>;
+		export type LeafCommandPassedOutput<execType extends LeafTypes.LeafRunTypes, T extends LeafTypes.LeafCommandDetailsCommon> = LeafTypes.LeafCommandPassedOutput<execType, T>;
 		export type LeafStdIoMode = LeafTypes.LeafStdIoMode;
 	}
 }

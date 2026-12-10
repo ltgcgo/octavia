@@ -125,6 +125,7 @@ export {
 	LeafChildRunStatusLegacy,
 	LeafChildRunStatusModern, CommandStatus,
 	//LeafCommand, Command,
+	LeafCommandDetailsCommon,
 	LeafCommandFailedOutput,
 	LeafCommandOptions, CommandOptions,
 	LeafCommandOutput, CommandOutput,

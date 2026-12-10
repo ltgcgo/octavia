@@ -59,7 +59,7 @@ export interface LeafRequestContext<T extends LeafAddress = LeafAddressIP> {
 	/** A lifecycle promise that resolves once the request has been handled with responses fully sent, or throws `LeafInterrupted` if the response cannot be sent for various reasons. */
 	completed: Promise<void>;
 }
-export type ServeHandlerInfo<T extends LeafAddress> = LeafRequestContext<T>;
+export type ServeHandlerInfo<T extends LeafAddress = LeafAddressIP> = LeafRequestContext<T>;
 
 /** A handler for incoming HTTP request, where one web-standard request yields one web-standard response. Prefer returning responses asynchronously unless you have a very good reason.
 *
@@ -74,7 +74,7 @@ export interface LeafRequestHandlerWrapped<T extends LeafAddress = LeafAddressIP
 }
 export type ServeInit<T extends LeafAddress = LeafAddressIP> = LeafRequestHandlerWrapped<T>;
 
-export interface LeafServeDenoOptionsBase<T extends LeafAddress = LeafAddressIP> extends WrappedAbortSignal, LeafRequestHandlerWrapped<T> {
+export interface LeafServeDenoOptionsBase<T extends LeafAddress = LeafAddressIP> extends WrappedAbortSignal {
 	// This isn't very web-shaped innit?
 	/** Fallback handler when the main handler throws errors.
 	*
@@ -125,7 +125,7 @@ export type ServeVsockOptions = LeafServeDenoOptionsVM;
 /** An instance of HTTP server.
 *
 * - On Deno, Ende, Bun, Node.js and Txiki.js, requests are fully duplex, so response bodies can be sent before request bodies end. Note that the same doesn't apply to `fetch` on Txiki.js.
-* - On Ant, incomplete request bodies block responses from being sent, making bidirectional request tunnels unfeasible. Note that `fetch` with request body streams likely cause throws on Ant. */
+* - On Ant, incomplete request bodies block responses from being sent, making bidirectional request tunnels unfeasible. Note that `fetch` with request body streams will likely cause throws on Ant. */
 export interface LeafServerHTTP<T extends LeafAddress = LeafAddressIP> extends AsyncDisposable, ReferrableObject {
 	[Symbol.asyncDispose](): Promise<void>;
 	/** Listened local address. */
