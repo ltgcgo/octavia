@@ -21,19 +21,23 @@ import {
 // Maybe also port the SSE upgrading from WingBlade as `Leaf.leafAcceptSSE`? Could be a good reason to get Eclipsed maintained.
 
 /** A successful WebSocket upgrade. */
-export interface LeafAcceptedWS {
+export interface LeafAcceptedWS<T extends LeafAcceptWSOptions = LeafAcceptWSOptions> {
 	/** Response to be returned by serve handlers.
 	*
 	* On Bun, Node.js and Txiki, this isn't actually used, so a `503` response with text "WebSocket upgrade failure" will be returned instead in case upgrading truly failed, as such do not access the response on any runtime. This paradigm has been battle tested by WingBlade in both [Node.js](https://github.com/ltgcgo/wingblade/blob/main/src/node/web.mjs) and [Bun](https://github.com/ltgcgo/wingblade/blob/main/src/bun/web.mjs). */
 	response: Response;
-	/** Server-side WebSocket instance.
+	/** Server-side `WebSocket` instance.
 	*
 	* This is `WebSocketServer` on Deno 1.x, so a partial revival might be required to pass Deno 1.x type checks. Exact mechanisms unknown.
 	* - On Ant, Deno and Ende, this is an unmodified native WebSocket instance.
 	* - On Bun, Node.js, Porffor and Txiki, the global `WebSocket` constructor will be swapped to satisfy this constraint. */
-	socket: WebSocket;
+	socket: T["stream"] extends true ? undefined : WebSocket;
+	/** (WIP) Server-side `WebSocketStream` instance.
+	*
+	* [Currently going through proposals](https://github.com/are-we-dodo-yet/dodo/issues/62). */
+	stream: T["stream"] extends true ? WebSocketStream : undefined;
 }
-export type WebSocketUpgrade = LeafAcceptedWS;
+export type WebSocketUpgrade<T extends LeafAcceptWSOptions = LeafAcceptWSOptions> = LeafAcceptedWS<T>;
 
 /** Node.js compatible fields are not supported by Fly Leaf. */
 export interface LeafAcceptWSOptions {
@@ -49,6 +53,10 @@ export interface LeafAcceptWSOptions {
 	/** An unsupported Node.js-compatible field in Deno, which will cause `TypeError`s to be thrown on non-native runtimes if set. Fly Leaf embeds this transparently when using Node.js-compatible backend implementations, so this is never needed.
 	* @deprecated */
 	socket?: Throws<TypeError, never>;
+	/** (WIP) Should `WebSocketStream` be used instead of `WebSocket`. Defaults to `false`.
+	*
+	* [Currently going through proposals](https://github.com/are-we-dodo-yet/dodo/issues/62). */
+	stream?: boolean;
 }
 export type UpgradeWebSocketOptions = LeafAcceptWSOptions;
 
