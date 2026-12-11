@@ -70,6 +70,13 @@ declare global {
 		export type CommandOptions = LeafTypes.CommandOptions;
 		export type CommandOutput = LeafTypes.CommandOutput;
 		export type CommandStatus = LeafTypes.CommandStatus;
+		// Validation.
+		export type BenchDefinition = LeafTypes.BenchDefinition;
+		export type BenchContext = LeafTypes.BenchContext;
+		export type TestContext = LeafTypes.TestContext;
+		export type TestStepDefinition = LeafTypes.TestStepDefinition;
+		export type TestDefinition = LeafTypes.TestDefinition;
+		export type TestSnapshotOptions<T> = LeafTypes.TestSnapshotOptions<T>;
 	}
 	/** Only use it as a namespace, do not import this directly as this does not exist. */
 	namespace Leaf {
@@ -138,5 +145,17 @@ declare global {
 		export type LeafCommandFailedOutput<execType extends LeafTypes.LeafRunTypes, T extends LeafTypes.LeafCommandDetailsCommon> = LeafTypes.LeafCommandFailedOutput<execType, T>;
 		export type LeafCommandPassedOutput<execType extends LeafTypes.LeafRunTypes, T extends LeafTypes.LeafCommandDetailsCommon> = LeafTypes.LeafCommandPassedOutput<execType, T>;
 		export type LeafStdIoMode = LeafTypes.LeafStdIoMode;
+		// Validation.
+		export type LeafBenchmarkEntry = LeafTypes.LeafBenchmarkEntry;
+		export type LeafBaseSession = LeafTypes.LeafBaseSession;
+		export type LeafBenchmarkSession = LeafTypes.LeafBenchmarkSession;
+		export type LeafCheckSession = LeafTypes.LeafCheckSession;
+		export type LeafCheckEntryBase = LeafTypes.LeafCheckEntryBase;
+		export type LeafCheckStepEntry = LeafTypes.LeafCheckStepEntry;
+		export type LeafCheckEntry = LeafTypes.LeafCheckEntry;
+		export type LeafExpectationOptions<T> = LeafTypes.LeafExpectationOptions<T>;
+		export type LeafTestSubject<T extends LeafBenchmarkSession|LeafCheckSession> = LeafTypes.LeafTestSubject<T>;
+		export type LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSession> = LeafTypes.LeafValidatorBase<T>;
+		export type LeafValidatorCommon<T extends LeafBenchmarkSession|LeafCheckSession> = LeafTypes.LeafValidatorCommon<T>;
 	}
 }

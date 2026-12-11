@@ -5,10 +5,10 @@
 // This section will be developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 
 import {
-	MethodBiFunction,
-	MethodCoBiFunction,
+	MethodBiFunctionBoth,
+	MethodCoBiFunctionBoth,
 	MethodConsumerSync,
-	MethodFunction,
+	MethodFunctionBoth,
 	ReferrableObject,
 	Throws,
 	WrappedAbortSignal
@@ -78,9 +78,9 @@ export type ServeHandlerInfo<T extends LeafAddress = LeafAddressIP> = LeafReques
 * If this is used via serverless module exports, because Fly Leaf cannot intercept ESM exports, expect the `info` argument to be absent or in a different shape. Avoid serverless module exports with Fly Leaf.
 *
 * Uses runtime-native handlers when available, or Service Worker responses in serverless runtimes and/or Service Workers. */
-export type LeafRequestHandler<T extends LeafAddress = LeafAddressIP> = MethodBiFunction<Request, LeafRequestContext<T>, Response>;
+export type LeafRequestHandler<T extends LeafAddress = LeafAddressIP> = MethodBiFunctionBoth<Request, LeafRequestContext<T>, Response>;
 export type ServeHandler<T extends LeafAddress = LeafAddressIP> = LeafRequestHandler<T>;
-export type LeafRequestHandlerBasic = MethodCoBiFunction<Request, unknown, Response>;
+export type LeafRequestHandlerBasic = MethodCoBiFunctionBoth<Request, unknown, Response>;
 export interface LeafRequestHandlerWrapped<T extends LeafAddress = LeafAddressIP> {
 	handler: LeafRequestHandler<T>
 }
@@ -91,7 +91,7 @@ export interface LeafServeDenoOptionsBase<T extends LeafAddress = LeafAddressIP>
 	/** Fallback handler when the main handler throws errors.
 	*
 	* This defaults to responding `500 Internal Server Error` with error logs printed to the console, replicating Deno. */
-	onError?: MethodFunction<unknown, Response>;
+	onError?: MethodFunctionBoth<unknown, Response>;
 	// This also isn't very web-shaped innit?
 	/** Called when the HTTP server begins serving.
 	*

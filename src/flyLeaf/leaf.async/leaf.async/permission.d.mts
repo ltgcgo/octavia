@@ -3,7 +3,6 @@
 // Licensed under GNU LGPL v3.0+ license.
 
 import {
-	MethodBiFunction,
 	MethodFunctionAsync,
 	MethodFunctionSync
 } from "./conventions.d.mts";
@@ -143,7 +142,7 @@ export type PermissionStatusEventMap = LeafPermStatusEvents;
 /** Status of a permission. */
 export class LeafPermStatus extends EventTarget {
 	/** When a specific permission has been changed. */
-	onchange?: MethodBiFunction<LeafPermStatus, LeafPermStatusEvents["change"], any>|null;
+	onchange?: ((this: LeafPermStatus, ev: LeafPermStatusEvents["change"]) => any) | null;
 	/** When `true`, the permission is only granted partially as a subscope of the defined scope. */
 	readonly partial: boolean;
 	/** State of the requested permission */
