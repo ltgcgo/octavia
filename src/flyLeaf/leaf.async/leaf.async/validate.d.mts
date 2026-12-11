@@ -13,11 +13,11 @@ export type LeafTestSubject<T extends LeafBenchmarkSession|LeafCheckSession> = (
 /** Basic container for a subject. */
 export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSession> {
 	/** Subject to be validated against. */
-	fn: LeafTestSubject<T>;
+	fn: LeafTestSubject<T>; // FVP
 	/** Name of the validator. */
-	name: string;
+	name: string; // FVP
 	/** When evaludated to `true`, the validator shall be ignored. */
-	ignore?: boolean;
+	ignore?: boolean; // FVP
 	/** When `true`, the subject are prevented from causing the runtime to quit prematurely. Defaults to the value of the parent, or `false` if with no parent. */
 	sanitizeExit?: boolean;
 }
@@ -43,35 +43,35 @@ export interface LeafBenchmarkEntry extends LeafValidatorCommon<LeafBenchmarkSes
 	* Grouped benchmarks produce grouped summaries, with performance figures of each benchmark entry are compared against each other. */
 	group?: string;
 	/** Repeat this many times instead. */
-	n?: number;
+	n?: number; // FVP
 	/** Repeat and discard this many times to warm up. */
-	warmup?: number;
+	warmup?: number; // FVP
 }
 export type BenchDefinition = LeafBenchmarkEntry;
 
+/** Base of session context. */
+export interface LeafBaseSession {
+	/** Name of the current validator session. */
+	name: string; // FVP
+	/** URL as a string pointing to the file registered the validator entry. */
+	origin: string; // FVP
+}
+
 /** Session context of a benchmark. */
-export interface LeafBenchmarkSession {
-	/** Name of the current benchmark. */
-	name: string;
-	/** URL as a string pointing to the file registered the benchmark. */
-	origin: string;
+export interface LeafBenchmarkSession extends LeafBaseSession {
 	/** Reset the timer. This is used to rule time spent on preparation work out of benchmarking.
 	*
 	* On Deno-derivatives, timer resets should not be used for benchmarks averaging below 10 µs, in which the method would be a no-op with overhead remaining, causing warnings to emit. Fly Leaf may change the behaviour due to feasibility reasons. */
-	start(): void
+	start(): void // FVP
 	/** Stop the timer. This is used to rule time spent on teardown work out of benchmarking.
 	*
 	* On Deno-derivatives, timer resets should not be used for benchmarks averaging below 10 µs, in which the method would be a no-op with overhead remaining, causing warnings to emit. Fly Leaf may change the behaviour due to feasibility reasons. */
-	end(): void;
+	end(): void; // FVP
 }
 export type BenchContext = LeafBenchmarkSession;
 
 /** Session context of a check. */
-export interface LeafCheckSession {
-	/** Name of the current check. */
-	name: string;
-	/** URL as a string pointing to the file registered the check. */
-	origin: string;
+export interface LeafCheckSession extends LeafBaseSession {
 	/** Parent session context if the current session is a child. */
 	parent?: LeafCheckSession;
 	/** Check if the provided ground truth matches the expected snapshot cached in a snapshot file, error out with the provided message if not.
@@ -122,15 +122,15 @@ export interface LeafCheckEntry extends LeafValidatorCommon<LeafCheckSession>, L
 	/** Execute the check this many more times after the first passed check, and all additional checks must pass for the entry to pass. This can surface flaky checks. Expects a non-negative integer.
 	*
 	* Can be used with `retry`, where each failed additional check cause retries to happen. Setting this property overrides the `--repeats` flag entirely. */
-	repeats?: number;
+	repeats?: number; // FVP
 	/** If the check fails, execute the check up to this many more times until it passes, which causes the check to pass. This can tolerate flaky checks. Expects a non-negative integer.
 	*
 	* Setting this property overrides the `--retry` flag entirely. */
-	retry?: number;
+	retry?: number; // FVP
 	/** Check can only persist this long in milliseconds, regardless of promise hangs or synchronous hot loops, after which it's considered a failure.
 	*
 	* Only positive integers set the deadline. */
-	timeout?: number;
+	timeout?: number; // FVP
 }
 export type TestDefinition = LeafCheckEntry;
 
