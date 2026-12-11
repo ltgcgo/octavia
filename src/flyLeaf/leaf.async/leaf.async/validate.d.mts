@@ -25,7 +25,7 @@ export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSessi
 export interface LeafValidatorCommon<T extends LeafBenchmarkSession|LeafCheckSession> extends LeafValidatorBase<T> {
 	/** Only run entries with this set to `true` and fail the entire validator, when at least one validator entry sets this to `true`. */
 	only?: boolean;
-	/** Permissions to execute the validator entry.
+	/** Permissions to execute the validator entry. Limitations of the permission system in Fly Leaf still applies.
 	*
 	* - When set to `"inherit"`, the permissions granted to the current process are kept as-is.
 	* - When set to `"none"`, all permissions are revoked for the validator entry. */
@@ -160,15 +160,15 @@ export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 /** Register a benchmark entry. When the entry gets executed depends on the runtime itself heavily.
 *
 * - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the current one finishes.
-* - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation with all top-level awaits resolved.
-* - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully.
-* - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully with all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
+* - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
+* - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully **without** all top-level awaits resolved.
+* - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully **with** all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
 export function bench(): void;
 /** Register a check entry. When the entry gets executed depends on the runtime itself heavily.
 *
 * - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the current one finishes.
-* - When run via Belladonna in pure fallback mode, checks only start _after_ the module itself completely finishes its evaluation with all top-level awaits resolved.
-* - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully.
-* - For Bun, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully with all top-level awaits resolved.
-* - For Node.js, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully. */
+* - When run via Belladonna in pure fallback mode, checks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
+* - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully **without** all top-level awaits resolved.
+* - For Bun, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully **with** all top-level awaits resolved.
+* - For Node.js, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully. **without** all top-level awaits resolved */
 export const test: LeafCheckHost;
