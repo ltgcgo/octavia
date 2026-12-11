@@ -5,6 +5,10 @@
 // This section will be developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 
 import {
+	MethodBiFunction,
+	MethodCoBiFunction,
+	MethodConsumerSync,
+	MethodFunction,
 	ReferrableObject,
 	Throws,
 	WrappedAbortSignal
@@ -74,9 +78,9 @@ export type ServeHandlerInfo<T extends LeafAddress = LeafAddressIP> = LeafReques
 * If this is used via serverless module exports, because Fly Leaf cannot intercept ESM exports, expect the `info` argument to be absent or in a different shape. Avoid serverless module exports with Fly Leaf.
 *
 * Uses runtime-native handlers when available, or Service Worker responses in serverless runtimes and/or Service Workers. */
-export type LeafRequestHandler<T extends LeafAddress = LeafAddressIP> = (req: Request, info: LeafRequestContext<T>) => Response|Promise<Response>;
+export type LeafRequestHandler<T extends LeafAddress = LeafAddressIP> = MethodBiFunction<Request, LeafRequestContext<T>, Response>;
 export type ServeHandler<T extends LeafAddress = LeafAddressIP> = LeafRequestHandler<T>;
-export type LeafRequestHandlerBasic = (req: Request, info?: unknown) => Response|Promise<Response>;
+export type LeafRequestHandlerBasic = MethodCoBiFunction<Request, unknown, Response>;
 export interface LeafRequestHandlerWrapped<T extends LeafAddress = LeafAddressIP> {
 	handler: LeafRequestHandler<T>
 }
@@ -87,12 +91,12 @@ export interface LeafServeDenoOptionsBase<T extends LeafAddress = LeafAddressIP>
 	/** Fallback handler when the main handler throws errors.
 	*
 	* This defaults to responding `500 Internal Server Error` with error logs printed to the console, replicating Deno. */
-	onError?: (err: unknown) => Response|Promise<Response>;
+	onError?: MethodFunction<unknown, Response>;
 	// This also isn't very web-shaped innit?
 	/** Called when the HTTP server begins serving.
 	*
 	* This defaults to printing `Listening on <HTTP root URL|DS path>` to the console, replicating Deno. */
-	onListen?: (local: T) => void;
+	onListen?: MethodConsumerSync<T>;
 	/** When the client accepts a supported compression algorithm, and the response itself is compressible, should the response bodies be compressed.
 	*
 	* Exact compression criteria and compression algorithms on returned responses unknown, but `gzip` is known to be used. */
@@ -160,7 +164,7 @@ export interface LeafServerlessModuleExport {
 	/** The target listening IP, respected by Ant. */
 	hostname?: string;
 	/** Same as `LeafServeDenoOptionsBase.onListen`, respected by Deno-derivatives only. */
-	onListen?: (local: LeafAddress) => void;
+	onListen?: MethodConsumerSync<LeafAddress>;
 	/** The target port number, respected by Ant and Porffor. */
 	port?: number;
 }

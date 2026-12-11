@@ -2,6 +2,12 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+import {
+	MethodBiFunction,
+	MethodFunctionAsync,
+	MethodFunctionSync
+} from "./conventions.d.mts";
+
 export type LeafPermName = "env"|"ffi"|"import"|"net"|"read"|"run"|"sys"|"write";
 export type PermissionName = LeafPermName;
 
@@ -137,7 +143,7 @@ export type PermissionStatusEventMap = LeafPermStatusEvents;
 /** Status of a permission. */
 export class LeafPermStatus extends EventTarget {
 	/** When a specific permission has been changed. */
-	onchange?: ((this: LeafPermStatus, ev: LeafPermStatusEvents["change"]) => any) | null;
+	onchange?: MethodBiFunction<LeafPermStatus, LeafPermStatusEvents["change"], any>|null;
 	/** When `true`, the permission is only granted partially as a subscope of the defined scope. */
 	readonly partial: boolean;
 	/** State of the requested permission */
@@ -147,7 +153,7 @@ export class LeafPermStatus extends EventTarget {
 		handler: (
 			this: LeafPermStatus,
 			ev: LeafPermStatusEvents[eventType]
-		)=>any|EventListenerOrEventListenerObject,
+		) => any|EventListenerOrEventListenerObject,
 		options?: AddEventListenerOptions|boolean
 	): void;
 	removeEventListener<eventType extends keyof LeafPermStatusEvents>(
@@ -155,7 +161,7 @@ export class LeafPermStatus extends EventTarget {
 		handler: (
 			this: LeafPermStatus,
 			ev: LeafPermStatusEvents[eventType]
-		)=>any|EventListenerOrEventListenerObject,
+		) => any|EventListenerOrEventListenerObject,
 		options?: EventListenerOptions|boolean
 	): void;
 }
@@ -179,9 +185,9 @@ export class LeafPermissions {
 export const Permissions: LeafPermissions;
 
 /** Individual synchronous hooks communicating with the native runtime. */
-export type LeafPermHookMethodSync = (details: LeafPermDetails) => LeafPermStatus;
+export type LeafPermHookMethodSync = MethodFunctionSync<LeafPermDetails, LeafPermStatus>;
 /** Individual asynchronous hooks communicating with the native runtime. */
-export type LeafPermHookMethodAsync = (details: LeafPermDetails) => Promise<LeafPermStatus>;
+export type LeafPermHookMethodAsync = MethodFunctionAsync<LeafPermDetails, LeafPermStatus>;
 export type LeafPermHookMethodBoth = [LeafPermHookMethodSync, LeafPermHookMethodAsync|undefined];
 /** Collection of communication hooks. */
 export type LeafPermRuntimeHookMapBoth = Map<LeafPermName, LeafPermHookMethodBoth>;

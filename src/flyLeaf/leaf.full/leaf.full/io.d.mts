@@ -3,6 +3,7 @@
 // Licensed under GNU LGPL v3.0+ license.
 
 import {
+	MethodFunctionSync,
 	WrappedReadStream,
 	WrappedWriteStream
 } from "../leaf.async/conventions.d.mts";
@@ -17,14 +18,14 @@ import {
 export interface LeafHandlerReadable extends LeafHandlerReadableAsync {
 	/** The synchronous variant of `read`.
 	* @deprecated */
-	readonly readSync?: (byob: Uint8Array) => number|null;
+	readonly readSync?: MethodFunctionSync<Uint8Array, number|null>;
 }
 
 /** A writable object implementing several methods. */
 export interface LeafHandlerWritable extends LeafHandlerWritableAsync {
 	/** The synchronous variant of `write`.
 	* @deprecated */
-	readonly writeSync?: (byob: Uint8Array) => number|null;
+	readonly writeSync?: MethodFunctionSync<Uint8Array, number|null>;
 }
 
 /** Write streams for standard IO. To prevent ordering issues, avoid mixing streams with BYOB IO, or avoid BYOB IO at all. */

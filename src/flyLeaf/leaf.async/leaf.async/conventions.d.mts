@@ -18,6 +18,51 @@ export interface ExtendedReadableByteStream extends ReadableStream<Uint8Array> {
 	/** Consumes the stream, and return its content as a buffered text. Can only be used once, and not with other consuming methods. */
 	text(): Promise<string>;
 }
+// This section should probably be in Rochelle.
+// Yes yes this is from Java. Nice ideas should be borrowed yes?
+export type MethodConsumerAsync<T> = (a: T) => Promise<void>;
+export type MethodConsumerSync<T> = (a: T) => void;
+export type MethodConsumer<T> = MethodConsumerAsync<T>|MethodConsumerSync<T>;
+export type MethodFunctionAsync<T, R> = (a: T) => Promise<R>;
+export type MethodFunctionSync<T, R> = (a: T) => R;
+export type MethodFunction<T, R> = MethodFunctionAsync<T, R>|MethodFunctionSync<T, R>;
+export type MethodPredicateAsync<T> = (a: T) => Promise<boolean>;
+export type MethodPredicateSync<T> = (a: T) => boolean;
+export type MethodPredicate<T> = MethodPredicateAsync<T>|MethodPredicateSync<T>;
+export type MethodRunnableAsync = () => Promise<void>;
+export type MethodRunnableSync = () => void;
+export type MethodRunnable = MethodRunnableAsync|MethodRunnableSync;
+export type MethodSupplierAsync<T> = () => Promise<T>;
+export type MethodSupplierSync<T> = () => T;
+export type MethodSupplier<T> = MethodSupplierAsync<T>|MethodSupplierSync<T>;
+export type MethodUnaryOperatorAsync<T> = (a: T) => Promise<T>;
+export type MethodUnaryOperatorSync<T> = (a: T) => T;
+export type MethodUnaryOperator<T> = MethodUnaryOperatorAsync<T>|MethodUnaryOperatorSync<T>;
+export type MethodBiConsumerAsync<T, U> = (a: T, b: U) => Promise<void>;
+export type MethodBiConsumerSync<T, U> = (a: T, b: U) => void;
+export type MethodBiConsumer<T, U> = MethodBiConsumerAsync<T, U>|MethodBiConsumerSync<T, U>;
+export type MethodBiFunctionAsync<T, U, R> = (a: T, b: U) => Promise<R>;
+export type MethodBiFunctionSync<T, U, R> = (a: T, b: U) => R;
+export type MethodBiFunction<T, U, R> = MethodBiFunctionAsync<T, U, R>|MethodBiFunctionSync<T, U, R>;
+export type MethodBiPredicateAsync<T, U> = (a: T, b: U) => Promise<boolean>;
+export type MethodBiPredicateSync<T, U> = (a: T, b: U) => boolean;
+export type MethodBiPredicate<T, U> = MethodBiPredicateAsync<T, U>|MethodBiPredicateSync<T, U>;
+export type MethodBinaryOperatorAsync<T> = (a: T, b: T) => Promise<T>;
+export type MethodBinaryOperatorSync<T> = (a: T, b: T) => T;
+export type MethodBinaryOperator<T> = MethodBinaryOperatorAsync<T>|MethodBinaryOperatorSync<T>;
+// Not exactly from Java.
+export type MethodCoBiConsumerAsync<T, U> = (a: T, b?: U) => Promise<void>;
+export type MethodCoBiConsumerSync<T, U> = (a: T, b?: U) => void;
+export type MethodCoBiConsumer<T, U> = MethodCoBiConsumerAsync<T, U>|MethodCoBiConsumerSync<T, U>;
+export type MethodCoBiFunctionAsync<T, U, R> = (a: T, b?: U) => Promise<R>;
+export type MethodCoBiFunctionSync<T, U, R> = (a: T, b?: U) => R;
+export type MethodCoBiFunction<T, U, R> = MethodCoBiFunctionAsync<T, U, R>|MethodCoBiFunctionSync<T, U, R>;
+export type MethodCoBiPredicateAsync<T, U> = (a: T, b?: U) => Promise<boolean>;
+export type MethodCoBiPredicateSync<T, U> = (a: T, b?: U) => boolean;
+export type MethodCoBiPredicate<T, U> = MethodCoBiPredicateAsync<T, U>|MethodCoBiPredicateSync<T, U>;
+export type MethodCoBinaryOperatorAsync<T> = (a: T, b?: T) => Promise<T>;
+export type MethodCoBinaryOperatorSync<T> = (a: T, b?: T) => T;
+export type MethodCoBinaryOperator<T> = MethodCoBinaryOperatorAsync<T>|MethodCoBinaryOperatorSync<T>;
 /** A referrable object. */
 export interface ReferrableObject {
 	/** Until the object is closed or freed, it should block the event loop from finishing. */

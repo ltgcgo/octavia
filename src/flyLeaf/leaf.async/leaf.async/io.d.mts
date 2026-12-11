@@ -4,6 +4,7 @@
 
 import {
 	DisposableObject,
+	MethodFunctionAsync,
 	WrappedReadStream,
 	WrappedWriteStream
 } from "./conventions.d.mts";
@@ -24,7 +25,7 @@ export interface LeafHandlerReadable {
 	*
 	* There is no guarantee that all bytes will be flushed in a single method. `0` is valid and not a signal for EoF, and `null` is the only signal for EoF.
 	* @deprecated */
-	readonly read?: (byob: Uint8Array) => Promise<number|null>;
+	readonly read?: MethodFunctionAsync<Uint8Array, number|null>;
 }
 
 /** A writable object implementing several methods. */
@@ -33,7 +34,7 @@ export interface LeafHandlerWritable {
 	*
 	* There is no guarantee that all bytes will be flushed in a single method. `0` is valid and not a signal for EoF.
 	* @deprecated */
-	readonly write?: (byob: Uint8Array) => Promise<number|null>;
+	readonly write?: MethodFunctionAsync<Uint8Array, number|null>;
 }
 
 /** Details on console string representation conversion. There is no guarantee that all features will be supported by every single runtime. */

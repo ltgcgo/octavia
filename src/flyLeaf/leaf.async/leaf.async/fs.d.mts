@@ -6,6 +6,7 @@
 
 import {
 	DisposableObject,
+	MethodFunctionAsync,
 	WrappedAbortSignal
 } from "./conventions.d.mts";
 import {
@@ -106,7 +107,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	lock(exclusive?: boolean): Promise<void>;
 	/**  */
-	readonly read?: (buffer: Uint8Array) => Promise<number|null>;
+	readonly read?: MethodFunctionAsync<Uint8Array, number|null>;
 	/**  */
 	seek(offset: number|bigint, whence: LeafSeekMode): Promise<number>;
 	/** Same as `LeafStandardTeleTypeInput.setRaw`. */
@@ -126,7 +127,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	utime(atime: number|Date, mtime: number|Date): Promise<void>;
 	/**  */
-	readonly write?: (buffer: Uint8Array) => Promise<number>;
+	readonly write?: MethodFunctionAsync<Uint8Array, number>;
 }
 export const FsFile: typeof LeafFsFile;
 

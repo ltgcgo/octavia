@@ -2,13 +2,18 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+import {
+	MethodConsumer,
+	MethodFunctionSync,
+	MethodRunnable
+} from "./conventions.d.mts";
 import { LeafPermOptions } from "./permission.d.mts";
 
 // This section should have a FVP/MVP during incubation, but will only be fully developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 // It might be more feasible if the testing portion from the Deno standard library can be forked here, although some restructuring may be required.
 
 /** Test subject receiving session contexts. */
-export type LeafTestSubject<T extends LeafBenchmarkSession|LeafCheckSession> = (sessionContext: T) => void | Promise<void>;
+export type LeafTestSubject<T extends LeafBenchmarkSession|LeafCheckSession> = MethodConsumer<T>;
 
 /** Basic container for a subject. */
 export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSession> {
@@ -55,6 +60,15 @@ export interface LeafBaseSession {
 	name: string; // FVP
 	/** URL as a string pointing to the file registered the validator entry. */
 	origin: string; // FVP
+}
+
+export interface LeafBenchmarkHost {
+	(entry: LeafBenchmarkEntry): void;
+	(subject: LeafTestSubject<LeafBenchmarkSession>): void; // FVP
+	(name: string, subject: LeafTestSubject<LeafBenchmarkSession>): void; // FVP
+	(details: Omit<LeafBenchmarkEntry, "fn"|"name">, subject: LeafTestSubject<LeafBenchmarkSession>): void;
+	(details: Omit<LeafBenchmarkEntry, "fn">, subject: LeafTestSubject<LeafBenchmarkSession>): void;
+	(name: string, details: Omit<LeafBenchmarkEntry, "fn"|"name">, subject: LeafTestSubject<LeafBenchmarkSession>): void;
 }
 
 /** Session context of a benchmark. */
@@ -136,7 +150,27 @@ export type TestDefinition = LeafCheckEntry;
 
 /** Check registration and more. */
 export interface LeafCheckHost {
-	(): void;
+	(entry: LeafCheckEntry): void;
+	(subject: LeafTestSubject<LeafCheckSession>): void;
+	(name: string, subject: LeafTestSubject<LeafCheckSession>): void;
+	(details: Omit<LeafCheckEntry, "fn"|"name">, subject: LeafTestSubject<LeafCheckSession>): void;
+	(details: Omit<LeafCheckEntry, "fn">, subject: LeafTestSubject<LeafCheckSession>): void;
+	(name: string, details: Omit<LeafCheckEntry, "fn"|"name">, subject: LeafTestSubject<LeafCheckSession>): void;
+	/** Append a function in the queue that should be called sequentially before all checks are executed. */
+	beforeAll(subject: MethodRunnable): void;
+	/** Append a function in the queue that should be called sequentially before each check is executed. */
+	beforeEach(subject: MethodRunnable): void;
+	/** Append a function in the stack that should be called sequentially after all checks are executed. */
+	afterAll(subject: MethodRunnable): void;
+	/** Append a function in the stack that should be called sequentially after each check is executed. */
+	afterEach(subject: MethodRunnable): void;
+	/** Configure sanitiser defaults per module. Overrides command line flags, but is overridden by session context `sanitize*` calls.
+	*
+	* Only affects registerations after this method is called. Recommended to be used before any checks are registered, but can be used multiple times nonetheless. */
+	sanitizer(options?: {}): void;
+	each?: () => {};
+	ignore?: () => {};
+	only?: () => {};
 }
 
 export interface LeafExpectationOptions<T> {
@@ -150,10 +184,10 @@ export interface LeafExpectationOptions<T> {
 	*
 	* This is prioritised over both `dir` and `name`. */
 	path?: string;
-	/** Serialising method to turn a value into a string.
+	/** Serialising method to turn a ground truth value into a string.
 	*
 	* On Deno-derivatives, this defaults to a `Deno.inspect` derivative. The default may be changed in the future to ensure cross-runtime validity. */
-	serializer?: (ground: T) => string;
+	serializer?: MethodFunctionSync<T, string>;
 }
 export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 
@@ -161,14 +195,15 @@ export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 *
 * - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the current one finishes.
 * - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
-* - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully **without** all top-level awaits resolved.
+* - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully **with** all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
-export function bench(): void;
+export const bench: LeafBenchmarkHost;
+
 /** Register a check entry. When the entry gets executed depends on the runtime itself heavily.
 *
 * - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the current one finishes.
 * - When run via Belladonna in pure fallback mode, checks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
-* - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully **without** all top-level awaits resolved.
+* - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Bun, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Node.js, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully. **without** all top-level awaits resolved */
 export const test: LeafCheckHost;
