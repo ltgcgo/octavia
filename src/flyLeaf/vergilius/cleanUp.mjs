@@ -14,6 +14,8 @@ import {
 import { getAllowOldWeb } from "./config.mjs";
 import { _leaf_yield_ } from "../common/util/overlay.mjs";
 
+const debugMode = false;
+
 // The very last step to clean runtimes up. Do not run during API initialisation!
 /** @param {Iterable<string>} keys */
 const removeProperties = (target, keys = []) => {
@@ -224,10 +226,13 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		denoCompatible?.version.backend === "Deno" ||
 		denoCompatible?.version.backend === "Ende"
 	) {
-		// Deno/Ende
+		debugMode && console.debug(`Vergilius loaded: Deno/Ende.`);
+	} else if (thisTarget.tjs) {
+		debugMode && console.debug(`Vergilius loaded: Txiki.`);
 	} else if (thisTarget.Ant) {
+		debugMode && console.debug(`Vergilius loaded: Ant.`);
 	} else if (thisTarget.Bun) {
-		// Bun
+		debugMode && console.debug(`Vergilius loaded: Bun.`);
 		// env.NODE_DEBUG: Why the hell are you using Fly Leaf if you want this?
 		// env.NODE_USE_ENV_PROXY: Unless `fetch` is affected (which it isn't), there is no reason to pass it through. Same goes for Node.js as well.
 		const gatedProcess = getRestrictedView(OverlaidNodeProcess, [
@@ -241,11 +246,12 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 	} else if (NodeProcess) {
 		switch (parseUaName(thisTarget.navigator?.userAgent)?.toLowerCase()) {
 			case "porffor": {
+				debugMode && console.debug(`Vergilius loaded: Porffor.`);
 				break;
 			};
 			case "node.js":
 			default: {
-				// Node.js
+				debugMode && console.debug(`Vergilius loaded: Node.`);
 				setInternalOnlyProperty(thisTarget, "Buffer", NodeClassBuffer);
 				setInternalOnlyProperty(thisTarget, "clearImmediate", NodeClearImmediate);
 				thisTarget.global = getRestrictedView(thisTarget, [
