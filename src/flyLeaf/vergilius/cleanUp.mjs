@@ -130,6 +130,7 @@ const MITMFunction = new Proxy(RealFunction, {
 
 /** @param {import("../leaf.full/leaf.full.d.mts")} denoCompatible */
 export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTarget.Ende ?? thisTarget.Deno) {
+	//console.debug(0);
 	removeProperties(thisTarget, [
 		"__dirname",
 		"__filename",
@@ -181,11 +182,7 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		"worker_threads",
 		"zlib"
 	]);
-	removeProperties(thisTarget.WebSocket, [
-		"on",
-		"once",
-		"off"
-	]); // Ant-specific
+	//console.debug(1);
 	if (!getAllowOldWeb()) {
 		// Remove certain deprecated web features
 		/* removeProperties(thisTarget, [
@@ -220,6 +217,7 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 			"trimRight"
 		]);
 	};
+	//console.debug(2);
 
 	if (
 		denoCompatible?.version.versions?.deno?.length ||
@@ -260,4 +258,12 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 			};
 		};
 	};
+	//console.debug(3);
+
+	removeProperties(thisTarget.WebSocket, [
+		"on",
+		"once",
+		"off"
+	]); // Ant-specific, moved here since apparently this causes `undici` to evaluate early.
+	//console.debug(4);
 };
