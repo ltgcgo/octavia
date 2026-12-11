@@ -2,7 +2,7 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
-// This section will be developed once Fly Leaf is split from Octavia.
+// This section will be developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 
 import {
 	ReferrableObject,
@@ -196,4 +196,4 @@ export function serve(options: LeafServeDenoOptionsVM&LeafRequestHandlerWrapped<
 * - On Ant, the WS server is backed by its Deno-like native `AntFetchContext.upgradeWebSocket`.
 * - On Bun and Txiki.js, the WS server is backed by their native WebSocket implementations via [the tested back-referencing paradigm](https://github.com/ltgcgo/wingblade/blob/main/src/bun/web.mjs).
 * - On Node.js and Porffor, the WS server is backed by `ws` via [the tested back-referencing paradigm](https://github.com/ltgcgo/wingblade/blob/main/src/node/web.mjs), installed separately by the Fly Leaf user on-demand. */
-export function upgradeWebSocket(req: Request, options?: LeafAcceptWSOptions): LeafAcceptedWS;
+export function upgradeWebSocket<T extends LeafAcceptWSOptions>(req: Request, options?: T): LeafAcceptedWS<T>;

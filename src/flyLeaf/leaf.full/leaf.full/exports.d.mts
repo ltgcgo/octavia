@@ -141,3 +141,6 @@ export {
 
 export type * from "./process.d.mts";
 export * from "./process.d.mts";
+
+export type * from "../leaf.async/validate.d.mts";
+export * from "../leaf.async/validate.d.mts";

@@ -2,7 +2,7 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
-// This section will be developed once Fly Leaf is split from Octavia.
+// This section will be developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 
 import {
 	DisposableObject,

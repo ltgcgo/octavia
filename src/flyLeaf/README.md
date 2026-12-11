@@ -119,6 +119,9 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
   - Not recommended for validation due to upfront AOT costs. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
+- [Andromeda](https://tryandromeda.dev/): Investigating.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/): Investigating. Async-only.
+- [LLRT](https://github.com/awslabs/llrt): Investigating.
 - [~~a-Shell `JSC`~~](https://github.com/holzschu/a-shell/blob/master/man/man1/jsc.1): Out of scope. Basic FS access, insufficient platform APIs.
 - [~~Boa~~](https://github.com/boa-dev/boa): Out of scope. Not an actual runtime.
 - [~~Javy~~](https://github.com/bytecodealliance/javy): Out of scope. Insufficient platform APIs.

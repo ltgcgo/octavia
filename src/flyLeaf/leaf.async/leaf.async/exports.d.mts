@@ -63,3 +63,6 @@ export {
 	spawn, leafSpawn,
 	spawnAndWait
 } from "./process.d.mts";
+
+export type * from "./validate.d.mts";
+export * from "./validate.d.mts";
