@@ -217,6 +217,17 @@ export const LeafCommand = class LeafCommand {
 			upThis.#options
 		);
 	};
+	async leafSpawn() {
+		const upThis = this;
+		upThis.#assertCmd();
+		const child = new LeafChildProcess(
+			upThis.#command,
+			upThis.#options?.args,
+			upThis.#options
+		);
+		await child[SymbolMixedAsyncParadigmResult];
+		return child;
+	};
 	output() {
 		const upThis = this;
 		upThis.#assertCmd();
@@ -314,6 +325,23 @@ export function spawn(command, optionOrArgs, options) {
 	};
 	assertCommandSync(fileUrlToPath(command), options?.cwd);
 	return new LeafChildProcess(command, args, options);
+};
+/** @param {string|URL} command
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
+export async function leafSpawn(command, optionOrArgs, options) {
+	/** @type {string[]?} */
+	let args;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs;
+		options = options ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		optionOrArgs = undefined;
+		args = options.args;
+	};
+	const child = new LeafChildProcess(command, args, options);
+	await child[SymbolMixedAsyncParadigmResult];
+	return child;
 };
 
 /** @param {string|URL} command

@@ -11,8 +11,15 @@ export const LeafChildProcess = ChildProcess;
 export const Command = Deno.Command;
 export const LeafCommand = Command;
 
+ChildProcess.prototype.leafSpawn = async function () {
+	this.spawn();
+};
+
 export const kill = Deno.kill;
 export const spawn = Deno.spawn;
+export const leafSpawn = async function (... args) {
+	return spawn(... args);
+};
 export const spawnAndWait = Deno.spawnAndWait;
 
 // Polyfill not yet implemented.

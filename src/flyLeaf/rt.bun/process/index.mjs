@@ -239,6 +239,9 @@ export const LeafCommand = class LeafCommand {
 			this.#options
 		);
 	};
+	async leafSpawn() {
+		this.spawn();
+	};
 	async output() {
 		const upThis = this;
 		upThis.#assertCmd();
@@ -283,6 +286,9 @@ export function spawn(command, optionOrArgs, options) {
 		args = options.args;
 	};
 	return new LeafChildProcess(command, args, options);
+};
+export const leafSpawn = async function (... args) {
+	return spawn(... args);
 };
 
 /** @param {string|URL} command
