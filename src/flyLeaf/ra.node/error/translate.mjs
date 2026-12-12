@@ -74,6 +74,11 @@ export function toCmd(operation, err) {
 		case "ENOENT": {
 			return new LeafMissing(`Failed to ${operation} '${err.path}': entity not found`);
 		};
+		case "ESRCH": {
+			if (operation === "kill") {
+				return new LeafMissing("ESRCH: No such process");
+			};
+		};
 	};
 	//console.debug(`"${err.code}" error translation for "process" failed.`);
 	return err;

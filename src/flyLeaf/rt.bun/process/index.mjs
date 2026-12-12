@@ -12,6 +12,7 @@ import {
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
+import { toCmd } from "../../ra.node/error/translate.mjs";
 import { fromDenoModern } from "../../rt.node/process/translate.mjs";
 import {
 	outputIsPiped,
@@ -60,7 +61,7 @@ const internalWaitOutput = async (options, translatedOptions) => {
 				result.kill("SIGKILL");
 			} catch (err) {};
 		};
-		throw(err);
+		throw(toCmd("spawn", err));
 	};
 };
 const internalWaitOutputSync = (translatedOptions) => {
@@ -79,7 +80,7 @@ const internalWaitOutputSync = (translatedOptions) => {
 				result.kill("SIGKILL");
 			} catch (err) {};
 		};
-		throw(err);
+		throw(toCmd("spawn", err));
 	};
 };
 
@@ -133,60 +134,68 @@ export const LeafChildProcess = class LeafChildProcess {
 		upThis.status = new Promise((resolve) => {
 			childDone = resolve;
 		});
-		const child = Bun.spawn(
-			toTranslatedOptions(command, args, options, false)
-		);
-		upThis.pid = child.pid;
-		upThis.#child = child;
-		child.exited.then((code) => {
-			childDone(new LeafChildRunStatusModern(
-				code ?? child.exitCode,
-				child.signalCode
-			));
-		});
-		if (Symbol.asyncDispose) {
-			upThis[Symbol.asyncDispose] = async () => {
-				if (child.exitCode != null) return;
-				upThis.kill();
-				await upThis.status;
-			};
-		};
-		if (child.stdin != null && typeof child.stdin !== "number") {
-			upThis.#si = new WritableStream({
-				"start": (controller) => {
-					child.stdin.start();
-				},
-				"write": async (chunk, controller) => {
-					if (
-						ArrayBuffer.isView(chunk) ||
-						chunk?.constructor === ArrayBuffer
-					) {
-						await child.stdin.write(chunk);
-					} else {
-						const newError = new TypeError(`Expected ArrayBuffer or ArrayBufferView for write chunk`);
-						await child.stdin.end(newError);
-						throw(newError);
-					};
-				},
-				"close": async () => {
-					await child.stdin.end();
-				},
-				"abort": async (reason) => {
-					await child.stdin.end(reason);
-				}
+		try {
+			const child = Bun.spawn(
+				toTranslatedOptions(command, args, options, false)
+			);
+			upThis.pid = child.pid;
+			upThis.#child = child;
+			child.exited.then((code) => {
+				childDone(new LeafChildRunStatusModern(
+					code ?? child.exitCode,
+					child.signalCode
+				));
 			});
-		};
-		if (child.stdout != null && typeof child.stdout !== "number") {
-			upThis.#so = toExtendedReadable(child.stdout);
-		};
-		if (child.stderr != null && typeof child.stderr !== "number") {
-			upThis.#se = toExtendedReadable(child.stderr);
+			if (Symbol.asyncDispose) {
+				upThis[Symbol.asyncDispose] = async () => {
+					if (child.exitCode != null) return;
+					upThis.kill();
+					await upThis.status;
+				};
+			};
+			if (child.stdin != null && typeof child.stdin !== "number") {
+				upThis.#si = new WritableStream({
+					"start": (controller) => {
+						child.stdin.start();
+					},
+					"write": async (chunk, controller) => {
+						if (
+							ArrayBuffer.isView(chunk) ||
+							chunk?.constructor === ArrayBuffer
+						) {
+							await child.stdin.write(chunk);
+						} else {
+							const newError = new TypeError(`Expected ArrayBuffer or ArrayBufferView for write chunk`);
+							await child.stdin.end(newError);
+							throw(newError);
+						};
+					},
+					"close": async () => {
+						await child.stdin.end();
+					},
+					"abort": async (reason) => {
+						await child.stdin.end(reason);
+					}
+				});
+			};
+			if (child.stdout != null && typeof child.stdout !== "number") {
+				upThis.#so = toExtendedReadable(child.stdout);
+			};
+			if (child.stderr != null && typeof child.stderr !== "number") {
+				upThis.#se = toExtendedReadable(child.stderr);
+			};
+		} catch (err) {
+			throw(toCmd("spawn", err));
 		};
 	};
 	/** @param {import("../../leaf.full/index.d.mts").LeafSystemSignal} signal */
 	kill(signal = "SIGTERM") {
 		if (allSystemSignals.has(signal) || typeof signal === "number") {
-			this.#child.kill(signal);
+			try {
+				this.#child.kill(signal);
+			} catch (err) {
+				throw(toCmd("kill", err));
+			};
 		} else {
 			throw(new TypeError(`Invalid signal: ${signal}`));
 		};

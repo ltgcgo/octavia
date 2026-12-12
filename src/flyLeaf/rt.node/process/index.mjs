@@ -163,7 +163,11 @@ export const LeafChildProcess = class LeafChildProcess {
 	/** @param {import("../../leaf.full/index.d.mts").LeafSystemSignal} signal */
 	kill(signal = "SIGTERM") {
 		if (allSystemSignals.has(signal) || typeof signal === "number") {
-			this.#child.kill(signal);
+			try {
+				this.#child.kill(signal);
+			} catch (err) {
+				throw(toCmd("kill", err));
+			};
 		} else {
 			throw(new TypeError(`Invalid signal: ${signal}`));
 		};
@@ -284,14 +288,10 @@ export const LeafCommand = class LeafCommand {
 		const options = upThis.#options;
 		refusePipedStdIn(options);
 		const args = deepUnwrap(upThis.#options?.args) ?? [];
-		try {
-			return internalWaitOutputSync(
-				upThis.#command, args,
-				toTranslatedOptions(options, true)
-			);
-		} catch (err) {
-			throw(toCmd("spawn", err));
-		};
+		return internalWaitOutputSync(
+			upThis.#command, args,
+			toTranslatedOptions(options, true)
+		);
 	};
 };
 export const Command = LeafCommand;
@@ -310,7 +310,7 @@ export function kill(pid, signal = "SIGTERM") {
 				try {
 					NodeProcess.kill(pid, signal);
 				} catch (err) {
-					throw(toCmd("spawn", err));
+					throw(toCmd("kill", err));
 				};
 			};
 		};
