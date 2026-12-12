@@ -48,16 +48,14 @@ export async function open(path, options) {
 };
 
 // Node.js only throws on iteration?
-export async function readDir(path) {
+export async function *readDir(path) {
 	try {
 		const handle = await NodeAsyncFs.readdir(path, {
 			"withFileTypes": true
 		});
-		return (function *() {
-			for (const entry of handle) {
-				yield new LeafDirEntry(entry);
-			};
-		})();
+		for (const entry of handle) {
+			yield new LeafDirEntry(entry);
+		};
 	} catch (err) {
 		throw(toFs("readdir", err));
 	};

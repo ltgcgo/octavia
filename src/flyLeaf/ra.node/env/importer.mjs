@@ -30,7 +30,9 @@ export async function importNodeModule(specifier) {
 		throw(new TypeError(`Node modules expected.`));
 	};
 	try {
-		return await import(specifier);
+		const module = await import(specifier);
+		if (module.default) return module.default
+		else return module;
 	} catch (err) {};
 	try {
 		if (typeof self.require === "function") {
