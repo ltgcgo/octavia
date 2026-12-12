@@ -8,6 +8,7 @@ import {
 	LeafDirEntry,
 	LeafFileInfo
 } from "../../ra.node/fs/translate.mjs";
+import { toFs } from "../../ra.node/error/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
@@ -23,49 +24,82 @@ export {
 } from "../../ra.node/fs/meta.mjs";
 
 export function lstatSync(path) {
-	return new LeafFileInfo(NodeFs.lstatSync(path, {
-		"bigint": false,
-		"throwIfNoEntry": true
-	}));
+	try {
+		return new LeafFileInfo(NodeFs.lstatSync(path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	} catch (err) {
+		throw(toFs("lstat", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export function mkdirSync(path, options) {
-	NodeFs.mkdirSync(path, options);
+	try {
+		NodeFs.mkdirSync(path, options);
+	} catch (err) {
+		throw(toFs("mkdir", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function open(path, options) {
-	return new LeafFsFile(path, options);
+	try {
+		return new LeafFsFile(path, options);
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export function openSync(path, options) {
-	return new LeafFsFile(path, options);
+	try {
+		return new LeafFsFile(path, options);
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 
-export function *readDirSync(path) {
-	for (const entry of NodeFs.readdirSync(
-		path, {
+export function readDirSync(path) {
+	try {
+		const handle = NodeFs.readdirSync(path, {
 			"withFileTypes": true
-		}
-	)) {
-		yield new LeafDirEntry(entry);
+		});
+		return (function *() {
+			for (const entry of handle) {
+				yield new LeafDirEntry(entry);
+			};
+		})();
+	} catch (err) {
+		throw(toFs("readdir", err));
 	};
 };
 
 export function readLinkSync(path) {
-	return NodeFs.readlinkSync(path);
+	try {
+		return NodeFs.readlinkSync(path);
+	} catch (err) {
+		throw(toFs("readlink", err));
+	};
 };
 
 export function realPathSync(path) {
-	return NodeFs.realpathSync(path, {
-		"encoding": "utf-8"
-	});
+	try {
+		return NodeFs.realpathSync(path, {
+			"encoding": "utf-8"
+		});
+	} catch (err) {
+		throw(toFs("realpath", err));
+	};
 };
 
 export function statSync(path) {
-	return new LeafFileInfo(NodeFs.statSync(path, {
-		"bigint": false,
-		"throwIfNoEntry": true
-	}));
+	try {
+		return new LeafFileInfo(NodeFs.statSync(path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	} catch (err) {
+		throw(toFs("stat", err));
+	};
 };
