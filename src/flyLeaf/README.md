@@ -13,7 +13,7 @@
 
 This is a best-effort compatibility layer making the global Deno APIs available on multiple runtimes, as well as enforcing a subset of commonly expected web conventions (W3C, WHATWG, WinterTC) onto runtimes that may not conform to such. As the successor of _WingBlade_, even if Deno and all of its successors vanish, this library can make Deno's legacy far outliving originals. _Fly Leaf_ also makes runtime switching trivial, especially when waiting for security exploits to be patched on the primary runtime.
 
-_Fly Leaf_ makes all runtimes report as `Deno 2.9.8`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
+_Fly Leaf_ makes all runtimes report as `Deno 2.9.9`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
@@ -92,19 +92,17 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
 - [x] Full: This version offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.
 
 ### Runtimes
+Despite the documented support floor, unless your requirements state otherwise, always prefer the latest version of the runtime. Support floors can be raised at any release despite our best efforts to keep them down, due to runtime feature set and behaviour realities.
 
-| S | A | Runtime | `backend` | `engine` | IMM | UEP |
-| - | - | ------- | --------- | -------- | --- | --- |
-| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 15.1+ | ? |
-| ✓ | ✓ | Bun | `Bun` | `JavaScriptCore` | 0.6+ | N/A |
-| ✓ | ✓ | Deno | `Deno` | `V8` | 1.0+ | N/A |
-| ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ | N/A |
-| ✓ | ✓ | Node.js | `Node` | `V8` | 22.18+, 24.2+ | 22.21+, 24.0+ |
-| ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 20+ | ? |
-| × | ✓ | Txiki.js | `Txiki` | `QuickJS` | ? | ? |
-
-- IMM: `import.meta.main`
-- UEP: `NODE_USE_ENV_PROXY`
+| S | A | Runtime | `backend` | `engine` | Support floor |
+| - | - | ------- | --------- | -------- | ------------- |
+| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 17.2+ |
+| ✓ | ✓ | Bun | `Bun` | `JavaScriptCore` | 1.0+ |
+| ✓ | ✓ | Deno | `Deno` | `V8` | 1.35+ |
+| ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ |
+| ✓ | ✓ | Node.js | `Node` | `V8` | 22.21+, 24.2+ |
+| ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 21+ |
+| × | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
 
 - [**Ant**](https://antjs.org/): WIP.
   - If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
@@ -130,14 +128,32 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
 
 > As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also tests whether a runtime upholds JS features and their own advertised feature sets.
 
+<!--| S | A | Runtime | IMM | UEP |
+| - | - | ------- | --- | --- |
+| ✓ | ✓ | Ant | 15.1+ | ? |
+| ✓ | ✓ | Bun | 0.6+ | N/A |
+| ✓ | ✓ | Deno | 1.0+ | N/A |
+| ✓ | ✓ | Ende | 20261014+ | N/A |
+| ✓ | ✓ | Node.js | 22.18+, 24.2+ | 22.21+, 24.0+ |
+| ✓ | ✓ | Porffor | alpha 20+ | ? |
+| × | ✓ | Txiki.js | ? | ? |
+
+- IMM: `import.meta.main`
+- UEP: `NODE_USE_ENV_PROXY`-->
+
 ### Additional features
 #### Common baseline
+- [`deno.json`](https://docs.deno.com/runtime/reference/deno_json/#dependencies) to [import maps](https://docs.deno.com/runtime/fundamentals/modules/): If provided, runtimes with [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap#import_map_json_representation) support (namely Andromeda, Deno, Ende, Txiki) can invoke a pre-processing step generating `leafImportMaps.json` first, which transpiles the import mapping and JSR sections into a standard import map. If ESBuild is selectively integrated, this pre-processing step should also populate the `./cache/libs` folder, where cached local copies of all remote references in the import maps are stored.
+  - Supported `deno.json` fields include `imports` and `scopes`.
+  - Unsupported `deno.json` fields include `dependencies`, `nodeModulesDir` and `preferPackageJson`. `package.json` is ignored entirely.
+  - Supported target schemes include file paths, HTTPS imports and `jsr:`.
+  - Sources and targets beginning with `node:` and `npm:` are explicitly not supported.
 - Testing and benchmarking: Whenever an environment lacks native validator and benchmark runners, Fly Leaf will supply its own fallback version. Setting `LEAF_BASIC_VALIDATOR` to `1` forces such fallbacks regardless of runtime availability.
 - Tracing: For certain operations and APIs, Fly Leaf (or Vergilius) offers traces printed in the standard output. Setting `VERGILIUS_PRINT_TRACE` to `0` or leaving it unset to disable it, or to `1` (`light`), `2` (`medium`), `3` (`deep`) and `4` (`insane`) to enable various levels of verbosity.
 
 #### Deno deprecated
 These are the features deprecated by the Deno runtime. Fly Leaf re-implements all of the ones listed below, with the remaining deprecated APIs completely absent.
-- [`Deno.run()`](https://web.archive.org/web/20220629065958/https://doc.deno.land/deno/stable/~/Deno.RunOptions)
+- [ ] [`Deno.run()`](https://web.archive.org/web/20220629065958/https://doc.deno.land/deno/stable/~/Deno.RunOptions)
 
 Any deprecated feature that relies on resource IDs will not be re-implemented.
 

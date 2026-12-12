@@ -4,6 +4,8 @@
 
 // This section will be developed once Fly Leaf is split from Octavia, namely past Fly Leaf 0.1.
 
+/// <reference path="./whatwg.d.mts" />
+
 import {
 	MethodBiFunctionBoth,
 	MethodCoBiFunctionBoth,

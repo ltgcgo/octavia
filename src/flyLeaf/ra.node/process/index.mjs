@@ -7,7 +7,7 @@
 export {
 	LeafChildProcess, ChildProcess,
 	kill,
-	spawn,
+	spawn, leafSpawn,
 	spawnAndWait
 } from "../../rt.node/process/index.mjs";
 

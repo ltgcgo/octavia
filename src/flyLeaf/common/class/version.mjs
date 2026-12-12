@@ -7,7 +7,7 @@
 export default class LeafVersion {
 	// Native Deno, in the actual Deno order.
 	/** @type {string} */
-	deno = "2.9.8";
+	deno = "2.9.9";
 	/** @type {string} */
 	v8;
 	/** @type {string?} */
@@ -26,7 +26,7 @@ export default class LeafVersion {
 	* @type {string} */
 	release;
 	/** @type {string} */
-	flyLeaf = "0.0.6";
+	flyLeaf = "0.0.7";
 	/** @type {boolean} */
 	asyncOnly;
 	/** @type {import("../../leaf.full/leaf.full/env.d.mts").DenoVersion|import("../../leaf.full/leaf.full/env.d.mts").NodeVersion} */

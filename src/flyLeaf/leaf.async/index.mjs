@@ -65,6 +65,9 @@ const {
 	LeafPermStatus,
 	LeafSeekMode,
 
+	// Errors
+	errors,
+
 	// Permissions
 	permissions,
 
@@ -129,7 +132,7 @@ const {
 
 	// Child process
 	kill,
-	spawn,
+	spawn, leafSpawn,
 	spawnAndWait
 } = flyLeafGlobals;
 
@@ -149,6 +152,8 @@ export {
 	LeafPermissions,
 	LeafPermStatus,
 	LeafSeekMode,
+
+	errors,
 
 	permissions,
 
@@ -209,7 +214,7 @@ export {
 	writeTextFile,
 
 	kill,
-	spawn,
+	spawn, leafSpawn,
 	spawnAndWait
 };
 

@@ -1,6 +1,6 @@
 {
 	"name": "@ltgc/fly-leaf",
-	"version": "0.0.5",
+	"version": "0.0.6",
 	"license": "LGPL-3.0-or-later",
 	"imports": {
 		"@ltgc/rochelle": "jsr:@ltgc/rochelle@^0.3.5",
@@ -39,6 +39,7 @@
 			"ESNext", "DOM", "WebWorker"
 		],
 		"types": [
+			"./dist/leaf.async/whatwg.d.mts",
 			"./src/leaf.async/leaf.async/whatwg.d.mts"
 		]
 	},

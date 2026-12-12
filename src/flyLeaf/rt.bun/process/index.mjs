@@ -240,7 +240,7 @@ export const LeafCommand = class LeafCommand {
 		);
 	};
 	async leafSpawn() {
-		this.spawn();
+		return this.spawn();
 	};
 	async output() {
 		const upThis = this;
