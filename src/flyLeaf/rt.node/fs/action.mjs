@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { toFs } from "../../ra.node/error/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
@@ -29,7 +30,11 @@ export {
 } from "../../ra.node/fs/action.mjs";
 
 export function chmodSync(path, mode) {
-	NodeFs.chmodSync(path, mode);
+	try {
+		NodeFs.chmodSync(path, mode);
+	} catch (err) {
+		throw(toFs("chmod", err));
+	};
 };
 
 export function chownSync(path, uid, gid) {
@@ -43,32 +48,52 @@ export function chownSync(path, uid, gid) {
 		uid = uid ?? fileStat.uid;
 		gid = gid ?? fileStat.gid;
 	};
-	NodeFs.chownSync(path, uid, gid);
+	try {
+		NodeFs.chownSync(path, uid, gid);
+	} catch (err) {
+		throw(toFs("chown", err));
+	};
 };
 
 export function copyFileSync(sourcePath, targetPath) {
-	const stat = NodeFs.statSync(sourcePath);
-	NodeFs.copyFileSync(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
-	NodeFs.chmodSync(targetPath, stat.mode);
+	try {
+		const stat = NodeFs.statSync(sourcePath);
+		NodeFs.copyFileSync(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
+		NodeFs.chmodSync(targetPath, stat.mode);
+	} catch (err) {
+		throw(toFs("copy", err, targetPath));
+	};
 };
 
 export async function create(path) {
-	return new LeafFsFile(path, {
-		"write": true,
-		"create": true,
-		"truncate": true
-	});
+	try {
+		return new LeafFsFile(path, {
+			"write": true,
+			"create": true,
+			"truncate": true
+		});
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 export function createSync(path) {
-	return new LeafFsFile(path, {
-		"write": true,
-		"create": true,
-		"truncate": true
-	});
+	try {
+		return new LeafFsFile(path, {
+			"write": true,
+			"create": true,
+			"truncate": true
+		});
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 
 export function linkSync(sourcePath, targetPath) {
-	NodeFs.linkSync(sourcePath, targetPath);
+	try {
+		NodeFs.linkSync(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("link", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafMakeTempOptions} options */
@@ -83,7 +108,7 @@ export function makeTempDirSync(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpdir", err));
 			break;
 		};
 	};
@@ -105,7 +130,7 @@ export function makeTempFileSync(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpfile", err));
 			break;
 		};
 	};
@@ -119,7 +144,7 @@ export function removeSync(path, options) {
 			"recursive": options?.recursive ?? false
 		});
 	} catch (err) {
-		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(err);
+		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(toFs("remove", err));
 		NodeFs.rmdirSync(path, {
 			"recursive": options?.recursive ?? false
 		});
@@ -127,18 +152,34 @@ export function removeSync(path, options) {
 };
 
 export function renameSync(sourcePath, targetPath) {
-	NodeFs.renameSync(sourcePath, targetPath);
+	try {
+		NodeFs.renameSync(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("rename", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafSymlinkOptions} options */
 export function symlinkSync(sourcePath, targetPath, options) {
-	NodeFs.symlinkSync(sourcePath, targetPath, options?.type);
+	try {
+		NodeFs.symlinkSync(sourcePath, targetPath, options?.type);
+	} catch (err) {
+		throw(toFs("symlink", err, targetPath));
+	};
 };
 
 export function truncateSync(name, size) {
-	NodeFs.truncateSync(name, size);
+	try {
+		NodeFs.truncateSync(name, size);
+	} catch (err) {
+		throw(toFs("truncate", err));
+	};
 };
 
 export function utimeSync(path, atime, mtime) {
-	NodeFs.utimesSync(path, atime, mtime);
+	try {
+		NodeFs.utimesSync(path, atime, mtime);
+	} catch (err) {
+		throw(toFs("utime", err));
+	};
 };

@@ -5,6 +5,7 @@
 "use strict";
 
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import { toFs } from "../../ra.node/error/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
@@ -20,7 +21,11 @@ let umaskCache = NodeProcess.umask(0o000);
 NodeProcess.umask(umaskCache);
 
 export async function chmod(path, mode) {
-	await NodeAsyncFs.chmod(path, mode);
+	try {
+		await NodeAsyncFs.chmod(path, mode);
+	} catch (err) {
+		throw(toFs("chmod", err));
+	};
 };
 
 export async function chown(path, uid, gid) {
@@ -32,27 +37,43 @@ export async function chown(path, uid, gid) {
 		uid = uid ?? fileStat.uid;
 		gid = gid ?? fileStat.gid;
 	};
-	await NodeAsyncFs.chown(path, uid, gid);
+	try {
+		await NodeAsyncFs.chown(path, uid, gid);
+	} catch (err) {
+		throw(toFs("chown", err));
+	};
 };
 
 export async function copyFile(sourcePath, targetPath) {
-	const stat = await NodeAsyncFs.stat(sourcePath);
-	await NodeAsyncFs.copyFile(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
-	await NodeAsyncFs.chmod(targetPath, stat.mode);
+	try {
+		const stat = await NodeAsyncFs.stat(sourcePath);
+		await NodeAsyncFs.copyFile(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
+		await NodeAsyncFs.chmod(targetPath, stat.mode);
+	} catch (err) {
+		throw(toFs("copy", err, targetPath));
+	};
 };
 
 export async function create(path) {
-	const handle = new LeafFsFile(path, {
-		"write": true,
-		"create": true,
-		"truncate": true
-	});
-	await handle[SymbolAsyncReady];
-	return handle;
+	try {
+		const handle = new LeafFsFile(path, {
+			"write": true,
+			"create": true,
+			"truncate": true
+		});
+		await handle[SymbolAsyncReady];
+		return handle;
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 
 export async function link(sourcePath, targetPath) {
-	await NodeAsyncFs.link(sourcePath, targetPath);
+	try {
+		await NodeAsyncFs.link(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("link", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafMakeTempOptions} options */
@@ -67,7 +88,7 @@ export async function makeTempDir(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpdir", err));
 			break;
 		};
 	};
@@ -89,7 +110,7 @@ export async function makeTempFile(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpfile", err));
 			break;
 		};
 	};
@@ -103,7 +124,7 @@ export async function remove(path, options) {
 			"recursive": options?.recursive ?? false
 		});
 	} catch (err) {
-		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(err);
+		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(toFs("remove", err));
 		await NodeAsyncFs.rmdir(path, {
 			"recursive": options?.recursive ?? false
 		});
@@ -111,16 +132,28 @@ export async function remove(path, options) {
 };
 
 export async function rename(sourcePath, targetPath) {
-	await NodeAsyncFs.rename(sourcePath, targetPath);
+	try {
+		await NodeAsyncFs.rename(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("rename", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafSymlinkOptions} options */
 export async function symlink(sourcePath, targetPath, options) {
-	await NodeAsyncFs.symlink(sourcePath, targetPath, options?.type);
+	try {
+		await NodeAsyncFs.symlink(sourcePath, targetPath, options?.type);
+	} catch (err) {
+		throw(toFs("symlink", err, targetPath));
+	};
 };
 
 export async function truncate(name, size) {
-	await NodeAsyncFs.truncate(name, size);
+	try {
+		await NodeAsyncFs.truncate(name, size);
+	} catch (err) {
+		throw(toFs("truncate", err));
+	};
 };
 
 export function umask(mask) {
@@ -136,5 +169,9 @@ export function umask(mask) {
 };
 
 export async function utime(path, atime, mtime) {
-	await NodeAsyncFs.utimes(path, atime, mtime);
+	try {
+		await NodeAsyncFs.utimes(path, atime, mtime);
+	} catch (err) {
+		throw(toFs("utime", err));
+	};
 };

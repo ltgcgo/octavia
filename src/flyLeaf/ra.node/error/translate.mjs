@@ -19,22 +19,43 @@ const toErrorNumber = (err) => {
 };
 
 /** @param {string} operation
-* @param {unknown} err */
-export function toFs(operation, err) {
+* @param {unknown} err
+* @param {unknown} extra */
+export function toFs(operation, err, extra) {
 	assertString(operation);
 	if (err == null) return;
+	// No path: tmpdir, tmpfile
+	// Two paths: copy, link, rename, symlink
+	let pathShow;
+	switch (operation) {
+		case "tmpdir":
+		case "tmpfile": {
+			pathShow = "";
+			break;
+		};
+		case "copy":
+		case "link":
+		case "rename":
+		case "symlink": {
+			pathShow = ` '${err.path}' -> '${extra ?? "(not provided)"}'`;
+			break;
+		};
+		default: {
+			pathShow = ` '${err.path}'`;
+		};
+	};
 	switch (err.code) {
 		case "EACCES": {
-			return new LeafPermDenied(`Permission denied (os error ${toErrorNumber(err)}): ${operation} '${err.path}'`);
+			return new LeafPermDenied(`Permission denied (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 		};
 		case "EISDIR": {
-			return new LeafFolderAsFile(`Is a directory (os error ${toErrorNumber(err)}): ${operation} '${err.path}'`);
+			return new LeafFolderAsFile(`Is a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 		};
 		case "ENOENT": {
-			return new LeafMissing(`No such file or directory (os error ${toErrorNumber(err)}): ${operation} '${err.path}'`);
+			return new LeafMissing(`No such file or directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 		};
 		case "ENOTDIR": {
-			return new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation} '${err.path}'`);
+			return new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 		};
 	};
 	//console.debug(`"${err.code}" error translation for "fs" failed.`);
