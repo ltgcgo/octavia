@@ -4,9 +4,14 @@
 
 "use strict";
 
-export function assertString(value) {
+export function assertNonNull(value, argName) {
+	if (value != null) return;
+	throw(new TypeError(`Argument${typeof argName === "string" ? ` "${argName}"`: ""} must not be null or undefined.`));
+};
+
+export function assertString(value, argName) {
 	if (typeof value === "string") return;
-	throw(new TypeError(`Argument must be a string.`));
+	throw(new TypeError(`Argument${typeof argName === "string" ? ` "${argName}"`: ""} must be a string.`));
 };
 
 export function testU8(value) {
@@ -16,7 +21,7 @@ export function testU8(value) {
 	) return true;
 	return false;
 };
-export function assertU8(value) {
+export function assertU8(value, argName) {
 	if (testU8(value)) return;
-	throw(new TypeError(`Argument must be a valid Uint8Array.`));
+	throw(new TypeError(`Argument${typeof argName === "string" ? ` "${argName}"`: ""} must be a valid Uint8Array.`));
 };

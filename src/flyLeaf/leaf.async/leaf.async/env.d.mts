@@ -293,13 +293,21 @@ export const build: LeafBuildInfo;
 declare interface LeafEnvSnapshot extends Record<string, string> {}
 /** Environment variables. */
 declare interface LeafEnv {
-	/** Remove an environment variable. */
+	/** Remove an environment variable.
+	*
+	* While Deno permits non-strings, Fly Leaf enforces string type checks. */
 	delete(key: string): void;
-	/** Get the value of an environment variable. */
+	/** Get the value of an environment variable.
+	*
+	* While Deno permits non-strings, Fly Leaf enforces string type checks. */
 	get(key: string): string|undefined;
-	/** Test if an environment variable exists. */
+	/** Test if an environment variable exists.
+	*
+	* While Deno permits non-strings, Fly Leaf enforces string type checks. */
 	has(key: string): boolean;
-	/** Set the value of an environment variable. */
+	/** Set the value of an environment variable.
+	*
+	* While Deno permits non-strings, Fly Leaf enforces string type checks. */
 	set(key: string, value: string): void;
 	/** Take a snapshot of the current environment variables. */
 	toObject(): LeafEnvSnapshot;

@@ -64,8 +64,7 @@ export function linuxWriteFlags(flags) {
 		result |= NodeFsConstant.O_CREAT;
 	};
 	if (flags.createNew) {
-		if (!flags.write && !flags.append) {throw new Error(`Enforced create requires permission to write or append.`)};
-		result |= NodeFsConstant.O_CREAT | NodeFsConstant.O_EXCL
+		result |= NodeFsConstant.O_CREAT | NodeFsConstant.O_EXCL;
 	};
 	return result;
 };

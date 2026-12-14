@@ -8,6 +8,7 @@ import {
 	assertString
 } from "../../common/util/typeGuard.mjs";
 import {
+	LeafExisted,
 	LeafFileAsFolder,
 	LeafFolderAsFile,
 	LeafMissing,
@@ -16,6 +17,95 @@ import {
 
 const toErrorNumber = (err) => {
 	return Math.abs(err?.errno || 0);
+};
+
+/** @param {string} operation
+* @param {unknown} err */
+export function toCmd(operation, err) {
+	assertString(operation);
+	if (err == null) return;
+	let result;
+	switch (err.code) {
+		case null:
+		case undefined: {
+			console.error(`The thrown error does not have error code embedded. It will be passed through as-is.`);
+			result = err;
+			break;
+		};
+		case "EACCES": {
+			result = new LeafPermDenied(`Failed to spawn '${err.path}': Permission denied (os error ${toErrorNumber(err)})`);
+			break;
+		};
+		case "ENOENT": {
+			result = new LeafMissing(`Failed to ${operation} '${err.path}': entity not found`);
+			break;
+		};
+		case "ESRCH": {
+			if (operation === "kill") {
+				result = new LeafMissing("ESRCH: No such process");
+			};
+			break;
+		};
+		default: {
+			result = err;
+		};
+	};
+	if (result !== err && typeof err.code === "string") {
+		result.code = err.code;
+	};
+	//console.debug(`"${err.code}" error translation for "process" failed.`);
+	return result;
+};
+
+/** @param {string} operation
+* @param {unknown} err
+* @param {unknown} extra */
+export function toEnv(operation, err) {
+	assertString(operation);
+	if (err == null) return;
+	let pathShow;
+	switch (operation) {
+		case "chdir": {
+			pathShow = ` '${err.dest}'`;
+			break;
+		};
+		default: {
+			pathShow = ` '${err.path}'`;
+		};
+	};
+	let result;
+	switch (err.code) {
+		case null:
+		case undefined: {
+			console.error(`The thrown error does not have error code embedded. It will be passed through as-is.`);
+			result = err;
+			break;
+		};
+		case "EACCES": {
+			result = new LeafPermDenied(`Permission denied (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		case "EINVAL": {
+			result = new TypeError(`Invalid argument (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		case "ENOENT": {
+			result = new LeafMissing(`No such file or directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		case "ENOTDIR": {
+			result = new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		default: {
+			result = err;
+		};
+	};
+	if (result !== err && typeof err.code === "string") {
+		result.code = err.code;
+	};
+	//console.debug(`"${err.code}" error translation for "fs" failed.`);
+	return result;
 };
 
 /** @param {string} operation
@@ -44,42 +134,45 @@ export function toFs(operation, err, extra) {
 			pathShow = ` '${err.path}'`;
 		};
 	};
+	let result;
 	switch (err.code) {
+		case null:
+		case undefined: {
+			console.error(`The thrown error does not have error code embedded. It will be passed through as-is.`);
+			result = err;
+			break;
+		};
 		case "EACCES": {
-			return new LeafPermDenied(`Permission denied (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			result = new LeafPermDenied(`Permission denied (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		case "EEXIST": {
+			result = new LeafExisted(`File exists (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
+		case "EINVAL": {
+			result = new TypeError(`Invalid argument (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
 		};
 		case "EISDIR": {
-			return new LeafFolderAsFile(`Is a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			result = new LeafFolderAsFile(`Is a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
 		};
 		case "ENOENT": {
-			return new LeafMissing(`No such file or directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			result = new LeafMissing(`No such file or directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
 		};
 		case "ENOTDIR": {
-			return new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			result = new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
 		};
+		default: {
+			result = err;
+		};
+	};
+	if (result !== err && typeof err.code === "string") {
+		result.code = err.code;
 	};
 	//console.debug(`"${err.code}" error translation for "fs" failed.`);
-	return err;
-};
-
-/** @param {string} operation
-* @param {unknown} err */
-export function toCmd(operation, err) {
-	assertString(operation);
-	if (err == null) return;
-	switch (err.code) {
-		case "EACCES": {
-			return new LeafPermDenied(`Failed to spawn '${err.path}': Permission denied (os error ${toErrorNumber(err)})`);
-		};
-		case "ENOENT": {
-			return new LeafMissing(`Failed to ${operation} '${err.path}': entity not found`);
-		};
-		case "ESRCH": {
-			if (operation === "kill") {
-				return new LeafMissing("ESRCH: No such process");
-			};
-		};
-	};
-	//console.debug(`"${err.code}" error translation for "process" failed.`);
-	return err;
+	return result;
 };

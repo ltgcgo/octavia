@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
 import {
 	LeafDirEntry,
 	LeafFileInfo
@@ -24,6 +25,7 @@ export {
 } from "../../ra.node/fs/meta.mjs";
 
 export function lstatSync(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFileInfo(NodeFs.lstatSync(path, {
 			"bigint": false,
@@ -36,6 +38,7 @@ export function lstatSync(path) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export function mkdirSync(path, options) {
+	assertNonNull(path, "path");
 	try {
 		NodeFs.mkdirSync(path, options);
 	} catch (err) {
@@ -45,6 +48,7 @@ export function mkdirSync(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function open(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFsFile(path, options);
 	} catch (err) {
@@ -53,6 +57,7 @@ export async function open(path, options) {
 };
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export function openSync(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFsFile(path, options);
 	} catch (err) {
@@ -61,6 +66,7 @@ export function openSync(path, options) {
 };
 
 export function readDirSync(path) {
+	assertNonNull(path, "path");
 	try {
 		const handle = NodeFs.readdirSync(path, {
 			"withFileTypes": true
@@ -76,6 +82,7 @@ export function readDirSync(path) {
 };
 
 export function readLinkSync(path) {
+	assertNonNull(path, "path");
 	try {
 		return NodeFs.readlinkSync(path);
 	} catch (err) {
@@ -84,6 +91,7 @@ export function readLinkSync(path) {
 };
 
 export function realPathSync(path) {
+	assertNonNull(path, "path");
 	try {
 		return NodeFs.realpathSync(path, {
 			"encoding": "utf-8"
@@ -94,6 +102,7 @@ export function realPathSync(path) {
 };
 
 export function statSync(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFileInfo(NodeFs.statSync(path, {
 			"bigint": false,

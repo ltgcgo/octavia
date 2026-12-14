@@ -93,7 +93,7 @@ export function statSync(path: string|URL): LeafFileInfo;
 /** The synchronous variant of `symlink`. */
 export function symlinkSync(sourcePath: string|URL, targetPath: string|URL, options?: LeafSymlinkOptions): void;
 /** The synchronous variant of `truncate`. */
-export function truncateSync(name: string, size?: number): void;
+export function truncateSync(path: string, size?: number): void;
 /** The synchronous variant of `utime`. */
 export function utimeSync(path: string|URL, atime: number|Date, mtime: number|Date): void;
 /** The synchronous variant of `writeFile`. */

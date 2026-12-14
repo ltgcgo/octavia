@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
 import { toFs } from "../../ra.node/error/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 import {
@@ -30,6 +31,7 @@ export {
 } from "../../ra.node/fs/action.mjs";
 
 export function chmodSync(path, mode) {
+	assertNonNull(path, "path");
 	try {
 		NodeFs.chmodSync(path, mode);
 	} catch (err) {
@@ -38,6 +40,7 @@ export function chmodSync(path, mode) {
 };
 
 export function chownSync(path, uid, gid) {
+	assertNonNull(path, "path");
 	if (uid == null && gid == null) {
 		return;
 	} else if (
@@ -56,6 +59,8 @@ export function chownSync(path, uid, gid) {
 };
 
 export function copyFileSync(sourcePath, targetPath) {
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
 	try {
 		const stat = NodeFs.statSync(sourcePath);
 		NodeFs.copyFileSync(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
@@ -66,6 +71,7 @@ export function copyFileSync(sourcePath, targetPath) {
 };
 
 export async function create(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFsFile(path, {
 			"write": true,
@@ -77,6 +83,7 @@ export async function create(path) {
 	};
 };
 export function createSync(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFsFile(path, {
 			"write": true,
@@ -89,6 +96,8 @@ export function createSync(path) {
 };
 
 export function linkSync(sourcePath, targetPath) {
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
 	try {
 		NodeFs.linkSync(sourcePath, targetPath);
 	} catch (err) {
@@ -139,6 +148,7 @@ export function makeTempFileSync(options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafRemoveOptions} options */
 export function removeSync(path, options) {
+	assertNonNull(path, "path");
 	try {
 		NodeFs.rmSync(path, {
 			"recursive": options?.recursive ?? false
@@ -152,6 +162,8 @@ export function removeSync(path, options) {
 };
 
 export function renameSync(sourcePath, targetPath) {
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
 	try {
 		NodeFs.renameSync(sourcePath, targetPath);
 	} catch (err) {
@@ -161,6 +173,8 @@ export function renameSync(sourcePath, targetPath) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafSymlinkOptions} options */
 export function symlinkSync(sourcePath, targetPath, options) {
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
 	try {
 		NodeFs.symlinkSync(sourcePath, targetPath, options?.type);
 	} catch (err) {
@@ -168,15 +182,17 @@ export function symlinkSync(sourcePath, targetPath, options) {
 	};
 };
 
-export function truncateSync(name, size) {
+export function truncateSync(path, size) {
+	assertNonNull(path, "path");
 	try {
-		NodeFs.truncateSync(name, size);
+		NodeFs.truncateSync(path, size);
 	} catch (err) {
 		throw(toFs("truncate", err));
 	};
 };
 
 export function utimeSync(path, atime, mtime) {
+	assertNonNull(path, "path");
 	try {
 		NodeFs.utimesSync(path, atime, mtime);
 	} catch (err) {

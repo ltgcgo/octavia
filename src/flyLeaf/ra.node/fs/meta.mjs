@@ -5,6 +5,7 @@
 "use strict";
 
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
 import { toFs } from "../error/translate.mjs";
 import {
 	LeafDirEntry,
@@ -17,6 +18,7 @@ const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
 
 export async function lstat(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFileInfo(await NodeAsyncFs.lstat(path, {
 			"bigint": false,
@@ -29,6 +31,7 @@ export async function lstat(path) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function mkdir(path, options) {
+	assertNonNull(path, "path");
 	try {
 		await NodeAsyncFs.mkdir(path, options);
 	} catch (err) {
@@ -38,6 +41,7 @@ export async function mkdir(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function open(path, options) {
+	assertNonNull(path, "path");
 	try {
 		const handle = new LeafFsFile(path, options);
 		await handle[SymbolAsyncReady];
@@ -48,7 +52,9 @@ export async function open(path, options) {
 };
 
 // Node.js only throws on iteration?
+// Deno as well. The behaviour's already handled in the sync variant, this variant is already fine.
 export async function *readDir(path) {
+	assertNonNull(path, "path");
 	try {
 		const handle = await NodeAsyncFs.readdir(path, {
 			"withFileTypes": true
@@ -62,6 +68,7 @@ export async function *readDir(path) {
 };
 
 export async function readLink(path) {
+	assertNonNull(path, "path");
 	try {
 		return await NodeAsyncFs.readlink(path);
 	} catch (err) {
@@ -70,6 +77,7 @@ export async function readLink(path) {
 };
 
 export async function realPath(path) {
+	assertNonNull(path, "path");
 	try {
 		return await NodeAsyncFs.realpath(path, {
 			"encoding": "utf-8"
@@ -80,6 +88,7 @@ export async function realPath(path) {
 };
 
 export async function stat(path) {
+	assertNonNull(path, "path");
 	try {
 		return new LeafFileInfo(await NodeAsyncFs.stat(path, {
 			"bigint": false,

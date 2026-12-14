@@ -14,21 +14,21 @@ const NodeProcess = await importNodeModule("node:process");
 
 const LeafEnv = class LeafEnv {
 	delete(key) {
-		assertString(key);
+		assertString(key, "key");
 		delete NodeProcess.env[key];
 	};
 	get(key) {
-		assertString(key);
+		assertString(key, "key");
 		const value = NodeProcess.env[key];
 		return typeof value === "string" ? value : undefined;
 	};
 	has(key) {
-		assertString(key);
+		assertString(key, "key");
 		return key in NodeProcess.env ? typeof NodeProcess.env[key] === "string" : false;
 	};
 	set(key, value) {
-		assertString(key);
-		assertString(value);
+		assertString(key, "key");
+		assertString(value, "value");
 		NodeProcess.env[key] = value;
 	};
 	toObject() {

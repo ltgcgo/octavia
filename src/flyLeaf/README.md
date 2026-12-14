@@ -32,7 +32,7 @@ If you're sure a crashing component is intended for a web-compliant environment 
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 
 ### Deno globals
-The Fly Leaf loader can be used if a component expects Deno globals. If provided in releases, you can use the `bell ...` (Belladonna) helper instead.
+The Fly Leaf loader can be used if a component expects Deno globals, which is always the recommended way of using. If provided in releases, you can use the `bell ...` (Belladonna) helper instead. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
 
 - Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
@@ -91,6 +91,10 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
 - [x] Async-only: When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, this Fly Leaf variant implements only the asynchronous subset of the full variant. This allows Fly Leaf to support more runtimes and use more runtime-native features.
 - [x] Full: This version offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.
 
+Do notice that certain deviations are intended to surface programming hacks.
+- Constructor name mismatches are intended, so don't rely on those for identification, but actual `Deno`/`Leaf` constructor instances.
+- `null` and `undefined` in file system paths are treated as invalid.
+
 ### Runtimes
 Despite the documented support floor, unless your requirements state otherwise, always prefer the latest version of the runtime. Support floors can be raised at any release despite our best efforts to keep them down, due to runtime feature set and behaviour realities.
 
@@ -126,7 +130,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 - [~~Kiesel~~](https://kiesel.dev/): Out of scope. Not an actual runtime.
 - [~~Steve's Den~~](https://github.com/stevefan1999-personal/den): Out of scope. Insufficient documentation, and the `den:*` import scheme is the exact thing Fly Leaf avoids, despite being older than _Ende_.
 
-> As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also tests whether a runtime upholds JS features and their own advertised feature sets.
+As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also tests whether a runtime upholds JS features and their own advertised feature sets.
 
 <!--| S | A | Runtime | IMM | UEP |
 | - | - | ------- | --- | --- |

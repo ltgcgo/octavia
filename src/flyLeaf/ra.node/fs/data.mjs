@@ -5,6 +5,7 @@
 "use strict";
 
 import { toUint8Array } from "../../common/method/transform.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
 import { toFs } from "../../ra.node/error/translate.mjs";
 import {
 	linuxWriteFlags
@@ -16,6 +17,7 @@ const NodeAsyncFs = NodeFs.promises;
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export async function readFile(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return toUint8Array(await NodeAsyncFs.readFile(path, {
 			"signal": options?.signal
@@ -27,6 +29,7 @@ export async function readFile(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export async function readTextFile(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return await NodeAsyncFs.readFile(path, {
 			"encoding": "utf-8",
@@ -40,6 +43,7 @@ export async function readTextFile(path, options) {
 /** @param {Uint8Array|ReadableStream<Uint8Array>} data
 * @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export async function writeFile(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (data?.constructor === Uint8Array) {
 		try {
 			await NodeAsyncFs.writeFile(path, data, {
@@ -78,6 +82,7 @@ export async function writeFile(path, data, options = {}) {
 /** @param {string|ReadableStream<string>} data
 * @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export async function writeTextFile(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (typeof data === "string") {
 		try {
 			await NodeAsyncFs.writeFile(path, data, {

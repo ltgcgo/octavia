@@ -5,6 +5,7 @@
 "use strict";
 
 import { toUint8Array } from "../../common/method/transform.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
 import { toFs } from "../../ra.node/error/translate.mjs";
 import {
 	linuxWriteFlags
@@ -17,6 +18,7 @@ export * from "../../ra.node/fs/data.mjs";
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export function readFileSync(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return toUint8Array(NodeFs.readFileSync(path));
 	} catch (err) {
@@ -26,6 +28,7 @@ export function readFileSync(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export function readTextFileSync(path, options) {
+	assertNonNull(path, "path");
 	try {
 		return NodeFs.readFileSync(path, {
 			"encoding": "utf-8"
@@ -37,6 +40,7 @@ export function readTextFileSync(path, options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export function writeFileSync(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (data?.constructor !== Uint8Array) {
 		throw(new TypeError(`Data must be Uint8Array.`));
 	};
@@ -52,6 +56,7 @@ export function writeFileSync(path, data, options = {}) {
 };
 /** @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export function writeTextFileSync(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (typeof data !== "string") {
 		throw(new TypeError(`Data must be string.`));
 	};

@@ -9,6 +9,8 @@ import {
 	LeafMemoryUsage
 } from "../../common/class/systemInfo.mjs";
 import { allSystemSignals } from "../../common/constant/system.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toEnv } from "../error/translate.mjs";
 
 import { isCallSiteInternal } from "../../vergilius/restrict.mjs";
 
@@ -55,7 +57,12 @@ export function chdir(folder) {
 			break;
 		};
 	};
-	NodeProcess.chdir(folder);
+	assertNonNull(folder);
+	try {
+		NodeProcess.chdir(folder);
+	} catch (err) {
+		throw(toEnv("chdir", err));
+	};
 };
 export function cwd() {
 	return NodeProcess.cwd();

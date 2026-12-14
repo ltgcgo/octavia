@@ -254,7 +254,7 @@ export function stat(path: string|URL): Promise<LeafFileInfo>;
 /** Create a symbolic link pointing to the target path, akin to `ln -s`. */
 export function symlink(sourcePath: string|URL, targetPath: string|URL, options?: LeafSymlinkOptions): Promise<void>;
 /** Truncate or expand a file until it reaches the desired size. */
-export function truncate(name: string, size?: number): Promise<void>;
+export function truncate(path: string, size?: number): Promise<void>;
 /** Retrieve the current process umask. If `mask` is provided, set the process umask to the provided mask, then return the previous umask.
 *
 * If umask changes bypass Fly Leaf, the returned value can go stale. Workers may not be able to change umasks. */
