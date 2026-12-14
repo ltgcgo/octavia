@@ -420,12 +420,8 @@ export function spawnAndWaitSync(command, optionOrArgs, options) {
 		args = options.args ?? [];
 	};
 	refusePipedStdIn(options);
-	try {
-		return internalWaitOutputSync(
-			command, args,
-			toTranslatedOptions(options, true)
-		);
-	} catch (err) {
-		throw(toCmd("spawn", err));
-	};
+	return internalWaitOutputSync(
+		command, args,
+		toTranslatedOptions(options, true)
+	);
 };

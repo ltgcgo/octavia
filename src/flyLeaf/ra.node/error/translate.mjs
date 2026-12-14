@@ -46,10 +46,8 @@ export function toCmd(operation, err) {
 			};
 			break;
 		};
-		default: {
-			result = err;
-		};
 	};
+	if (result == null) result = err;
 	if (result !== err && typeof err.code === "string") {
 		result.code = err.code;
 	};
@@ -97,10 +95,8 @@ export function toEnv(operation, err) {
 			result = new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 			break;
 		};
-		default: {
-			result = err;
-		};
 	};
+	if (result == null) result = err;
 	if (result !== err && typeof err.code === "string") {
 		result.code = err.code;
 	};
@@ -188,12 +184,10 @@ export function toFs(operation, err, extra) {
 					};
 					break;
 				};
-				default: {
-					result = err;
-				};
 			};
 		};
 	};
+	if (result == null) result = err;
 	if (skipCode === false && result !== err && typeof err.code === "string") {
 		try {
 			result.code = err.code;
