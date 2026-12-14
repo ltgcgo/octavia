@@ -133,7 +133,7 @@ export class LeafPermissionsBaseline {
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */
 	#assertNoNull(details){
 		if (!details) {
-			throw(new TypeError(`The provided value "undefined" is not a valid permission name.`)); // Actual text.
+			throw(new TypeError(`The provided value "undefined" is not a valid permission name`)); // Actual text.
 		};
 	};
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */

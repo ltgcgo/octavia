@@ -37,7 +37,8 @@ export function linuxOpenFlags(flags) {
 			break;
 		};
 		default: {
-			throw(new Error(`Must either read or write.`));
+			throw(new Error("'options' requires at least one option to be true"));
+			//throw(new Error(`Must either read or write.`));
 		};
 	};
 	if (flags.append) result |= NodeFsConstant.O_APPEND;

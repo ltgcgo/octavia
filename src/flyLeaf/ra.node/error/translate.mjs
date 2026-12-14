@@ -134,7 +134,7 @@ export function toFs(operation, err, extra) {
 			pathShow = ` '${err.path}'`;
 		};
 	};
-	let result;
+	let result, skipCode = false;
 	switch (err.code) {
 		case null:
 		case undefined: {
@@ -166,12 +166,40 @@ export function toFs(operation, err, extra) {
 			result = new LeafFileAsFolder(`Not a directory (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
 			break;
 		};
+		case "ENOTEMPTY": {
+			result = new Error(`Directory not empty (os error ${toErrorNumber(err)}): ${operation}${pathShow}`);
+			break;
+		};
 		default: {
-			result = err;
+			switch (err.name) {
+				case "AbortError": {
+					skipCode = true;
+					if (!err.cause) {
+						result = err;
+						break;
+					};
+					if (
+						globalThis.DOMException &&
+						err.cause?.name === "AbortError"
+					) {
+						result = new DOMException("The signal has been aborted", "AbortError");
+					} else {
+						result = err.cause;
+					};
+					break;
+				};
+				default: {
+					result = err;
+				};
+			};
 		};
 	};
-	if (result !== err && typeof err.code === "string") {
-		result.code = err.code;
+	if (skipCode === false && result !== err && typeof err.code === "string") {
+		try {
+			result.code = err.code;
+		} catch (err) {
+			console.error(`Code plant error ${err.name}: ${err.message}`);
+		};
 	};
 	//console.debug(`"${err.code}" error translation for "fs" failed.`);
 	return result;
