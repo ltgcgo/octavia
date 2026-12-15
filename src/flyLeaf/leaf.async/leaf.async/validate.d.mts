@@ -173,7 +173,7 @@ export interface LeafCheckHost {
 	beforeEach(subject: MethodRunnable): void;
 	/** Append a function in the stack that should be called sequentially after all checks are executed. The execution order of this lifecycle hook is **not** guaranteed without either native runtime support or aid from Belladonna.
 	*
-	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register after all other types of check entry registrations. */
+	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register after all other types of check entry registrations and keep the hooks self-contained. */
 	afterAll(subject: MethodRunnable): void;
 	/** Append a function in the stack that should be called sequentially after each check is executed.
 	*

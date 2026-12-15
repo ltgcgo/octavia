@@ -2,20 +2,20 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+// Hardlink this file from `../common/util/globalExporter.mjs`.
+
 "use strict";
-import "../vergilius/init.mjs";
 
-export * from "../common/constant/index.mjs";
-export * from "./version.mjs";
-export * from "../ra.node/buildInfo.mjs";
+import { _leaf_yield_ } from "../common/util/overlay.mjs";
 
-import LeafErrorsObject from "../common/class/error.mjs"
-export const errors = LeafErrorsObject;
+export * from "./export.mjs";
 
-export * from "../common/util/permBaseAsync.mjs";
-export * from "../ra.node/env/index.mjs";
-export * from "../ra.node/io/index.mjs";
-export * from "../ra.node/fs/index.mjs";
-export * from "../ra.node/process/index.mjs";
+import * as leafGlobalBase from "./export.mjs";
+const defaultExports = _leaf_yield_(leafGlobalBase, leafGlobalBase._leaf_overlay_);
+if (Symbol.toStringTag) {
+	defaultExports[Symbol.toStringTag] = "Leaf";
+};
 
-export * as _leaf_overlay_ from "../ra.node/overlay/index.mjs";
+// Place the actual validation implementations below.
+
+export default defaultExports;
