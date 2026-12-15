@@ -77,19 +77,35 @@ export type FileInfo = LeafFileInfo;
 export type LeafFsEventFlag = "rescan";
 export type FsEventFlag = LeafFsEventFlag;
 
+/** (WIP) An event instance from a watched filesystem. */
 export interface LeafFsEvent {
 	/**  */
 	flag?: LeafFsEventFlag;
-	/**  */
+	/** Exact type of the file system event within the watched scope. Fly Leaf defines the types of events below, which tries to be close to Deno's behaviour but cannot guarantee 100% behaviour match.
+	* - `access`: Object accessed. This can be close-after-write or a change in the last access timestamp.
+	* - `create`: Object appeared in the scope.
+	* - `modify`: Object attribute or data changed.
+	* - `remove`: Object disappeared in the scope.
+	* - `rename`: Object renamed/moved within the scope. Fly Leaf may buffer file system removal and creation events for a short while to attempt recreation of this event, but its success is never guaranteed.
+	* - `any`, `other`: Unknown use. Fly Leaf avoids emitting either. */
 	kind: "access"|"create"|"modify"|"remove"|"rename"|"other"|"any";
-	/**  */
+	/** Filesystem paths associated with the event. */
 	path: string[];
 }
+/** Deno-compatible alias. */
 export type FsEvent = LeafFsEvent;
 
-export interface LeafFsWatcher extends AsyncIterable<LeafFsEvent>, DisposableObject, Disposable {}
+/** A filesystem watcher handle. */
+export interface LeafFsWatcher extends AsyncIterable<LeafFsEvent>, DisposableObject, Disposable {
+	/** Stop and close the filesystem watcher. */
+	close(): void;
+	/** Stop and close the filesystem watcher. */
+	return?: () => Promise<IteratorResult<LeafFsEvent>>;
+}
+/** Deno-compatible alias. */
 export type FsWatcher = LeafFsWatcher;
 
+/** A file handle. */
 export class LeafFsFile implements DisposableObject, Disposable {
 	[Symbol.dispose](): void;
 	/** The binary content to read from the file, present in a WHATWG readable stream.
@@ -129,6 +145,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	readonly write?: MethodFunctionAsync<Uint8Array, number>;
 }
+/** Deno-compatible alias. */
 export const FsFile: typeof LeafFsFile;
 
 /** Options for temporary entity creation. */
@@ -142,6 +159,7 @@ export interface LeafMakeTempOptions {
 	/** String suffix of the random name. Defaults to `""` (empty string). */
 	suffix?: string;
 }
+/** Deno-compatible alias. */
 export type MakeTempOptions = LeafMakeTempOptions;
 
 /** Options for folder creation. */
@@ -151,6 +169,7 @@ export interface LeafMkdirOptions {
 	/** Attempt to create directories recursively, akin to `mkdir -p` on POSIX. */
 	recursive?: boolean;
 }
+/** Deno-compatible alias. */
 export type MkdirOptions = LeafMkdirOptions;
 
 /** Options for file opening. */
@@ -170,10 +189,12 @@ export interface LeafOpenOptions {
 	/** When true, request write permissions. */
 	write?: boolean;
 }
+/** Deno-compatible alias. */
 export type OpenOptions = LeafOpenOptions;
 
 /** Options for reading. */
 declare type LeafReadFileOptions = WrappedAbortSignal;
+/** Deno-compatible alias. */
 export type ReadFileOptions = WrappedAbortSignal;
 
 /** Options for removal. */
@@ -181,6 +202,7 @@ export interface LeafRemoveOptions {
 	/** If the removal needs to be recursive, akin to `rm -r`. */
 	recursive?: boolean;
 }
+/** Deno-compatible alias. */
 export type RemoveOptions = LeafRemoveOptions;
 
 /** Options for symbolic links. */
@@ -188,6 +210,7 @@ export interface LeafSymlinkOptions {
 	/**  */
 	type: "file"|"dir"|"junction";
 }
+/** Deno-compatible alias. */
 export type SymlinkOptions = LeafSymlinkOptions;
 
 export interface LeafWatchOptions {
@@ -196,6 +219,7 @@ export interface LeafWatchOptions {
 	/**  */
 	ignore?: string|string[];
 }
+/** Deno-compatible alias. */
 export type WatchOptions = LeafWatchOptions;
 
 /** Options for writing. */
@@ -209,6 +233,7 @@ export interface LeafWriteFileOptions extends WrappedAbortSignal {
 	/** The permissions (e.g. `0o777`) associated with the target. */
 	mode?: number;
 }
+/** Deno-compatible alias. */
 export type WriteFileOptions = LeafWriteFileOptions;
 
 /** Change the permissions of a path. */
@@ -261,9 +286,9 @@ export function truncate(path: string, size?: number): Promise<void>;
 export function umask(mask?: number): number;
 /** Change the access and modification time, akin to `touch -c -a` and `touch -c -m`. Time can be either UNIX epoch seconds or Date objects. */
 export function utime(path: string|URL, atime: number|Date, mtime: number|Date): Promise<void>;
-/** Start observation of file system events of an existing file or an existing folder.
+/** (WIP) Start observation of file system events of an existing file or an existing folder.
 *
-* Some user actions can be perceived as singular, yet generating multiple events. Availability of different events and even file system observation itself differ between different OSes. Some host runtimes also coalesce various different event types down to a reduced set, which Fly Leaf will attempt a more granular best-effort reconstruction. */
+* Some user actions can be perceived as singular, yet generating multiple events. Availability of different events and even file system observation itself differ between different OSes. Some host runtimes also coalesce various different event types down to a reduced set, which Fly Leaf will attempt a more granular best-effort reconstruction. Read `LeafFsEvent.kind` for details. */
 export function watchFs(path: string|URL, options?: LeafWatchOptions): LeafFsWatcher;
 /** Write binary data to the specified path. */
 export function writeFile(path: string|URL, data: Uint8Array|ReadableStream<Uint8Array>, options?: LeafWriteFileOptions): Promise<void>;

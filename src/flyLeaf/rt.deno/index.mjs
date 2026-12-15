@@ -16,6 +16,6 @@ if (Symbol.toStringTag) {
 	defaultExports[Symbol.toStringTag] = "Leaf";
 };
 
-// Place the actual validation implementations below.
+// Place the actual validation implementations below, including native ones.
 
 export default defaultExports;
