@@ -54,7 +54,14 @@ export interface LeafBenchmarkEntry extends LeafValidatorCommon<LeafBenchmarkSes
 }
 export type BenchDefinition = LeafBenchmarkEntry;
 
-/** Base of session context. */
+/** Base of session context.
+*
+* Due to uncertain test lifecycles caused by limitations of runtime differences, it's recommended to design your tests in ways described below, which should also make them less prone to errors due to better hygiene.
+* - Do not use runtime-specific validation APIs except Deno, which is provided via Fly Leaf.
+* - Do not consolidate different types of validation entries into a single validation file, split and merge them properly and keep them self-contained.
+* - Prefer writing asynchronous subject methods over synchronous ones.
+* - Do not rely on top-level awaits for initialisation, use lifecycle hooks at the recommended positions for preparations and teardowns. You can use single-pass benchmark entries for benchmarks, or for checks, read `LeafCheckHost` for a list of available lifecycle hooks.
+* - Except for the repurposed hooks, avoid making validation entries reliant on the mutation of other entries. Keep validation entries self contained except for the shared preparation and teardown work. */
 export interface LeafBaseSession {
 	/** Name of the current validator session. */
 	name: string; // FVP
@@ -156,13 +163,21 @@ export interface LeafCheckHost {
 	(details: Omit<LeafCheckEntry, "fn"|"name">, subject: LeafTestSubject<LeafCheckSession>): void;
 	(details: Omit<LeafCheckEntry, "fn">, subject: LeafTestSubject<LeafCheckSession>): void;
 	(name: string, details: Omit<LeafCheckEntry, "fn"|"name">, subject: LeafTestSubject<LeafCheckSession>): void;
-	/** Append a function in the queue that should be called sequentially before all checks are executed. */
+	/** Append a function in the queue that should be called sequentially before all checks are executed.
+	*
+	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register before all other types of check entry registrations. */
 	beforeAll(subject: MethodRunnable): void;
-	/** Append a function in the queue that should be called sequentially before each check is executed. */
+	/** Append a function in the queue that should be called sequentially before each check is executed.
+	*
+	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register before registering the actual check entries. */
 	beforeEach(subject: MethodRunnable): void;
-	/** Append a function in the stack that should be called sequentially after all checks are executed. */
+	/** Append a function in the stack that should be called sequentially after all checks are executed. The execution order of this lifecycle hook is **not** guaranteed without either native runtime support or aid from Belladonna.
+	*
+	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register after all other types of check entry registrations. */
 	afterAll(subject: MethodRunnable): void;
-	/** Append a function in the stack that should be called sequentially after each check is executed. */
+	/** Append a function in the stack that should be called sequentially after each check is executed.
+	*
+	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register before registering the actual check entries. */
 	afterEach(subject: MethodRunnable): void;
 	/** Configure sanitiser defaults per module. Overrides command line flags, but is overridden by session context `sanitize*` calls.
 	*
@@ -191,17 +206,17 @@ export interface LeafExpectationOptions<T> {
 }
 export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 
-/** Register a benchmark entry. When the entry gets executed depends on the runtime itself heavily.
+/** Register a benchmark entry. For preloaded and default-imported Fly Leaf only. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
-* - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the current one finishes.
+* - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the one registered last finishes.
 * - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
 * - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully **with** all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
 export const bench: LeafBenchmarkHost;
 
-/** Register a check entry. When the entry gets executed depends on the runtime itself heavily.
+/** Register a check entry. For preloaded and default-imported Fly Leaf only. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
-* - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the current one finishes.
+* - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the one registered last finishes.
 * - When run via Belladonna in pure fallback mode, checks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
 * - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Bun, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully **with** all top-level awaits resolved.
