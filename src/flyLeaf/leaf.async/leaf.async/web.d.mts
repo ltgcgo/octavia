@@ -156,18 +156,18 @@ export type HttpServer<T extends LeafAddress = LeafAddressIP> = LeafServerHTTP<T
 
 /** Serverless function export shape from the undocumented yet de-facto standard. On Deno and Txiki, this export will only be respected if the script is run via the `serve` subcommand.
 *
-* Avoid using this _at all_ if you intend to use Fly Leaf, as Fly Leaf cannot intercept ESM exports. This is only provided to allow type checks of existing code, which can be achieved via the `satisfies` keyword and exporting the object as the default export.
+* Avoid using this _at all_ if you intend to use Fly Leaf without Belladonna, as Fly Leaf cannot intercept ESM exports. This is only provided to allow type checks of existing code, which can be achieved via the `satisfies` keyword and exporting the object as the default export.
 *
 * Node.js does not respect this.
 * @deprecated */
 export interface LeafServerlessModuleExport {
-	/** The de-facto standard respected by Ant, Bun, Cloudflare Workers, Deno, Netlify Edge, Porffor, Txiki.js, Vercel Node.js. */
+	/** The de-facto standard respected by Ant, Bun, Cloudflare Workers, Deno, Netlify Edge, Porffor, Txiki.js, Vercel Node.js. Supported by Belladonna. */
 	fetch: LeafRequestHandler<LeafAddress>|LeafRequestHandlerBasic;
-	/** The target listening IP, respected by Ant. */
+	/** The target listening IP, respected by Ant. Supported by Belladonna. */
 	hostname?: string;
-	/** Same as `LeafServeDenoOptionsBase.onListen`, respected by Deno-derivatives only. */
+	/** Same as `LeafServeDenoOptionsBase.onListen`, respected by Deno-derivatives only. Supported by Belladonna. */
 	onListen?: MethodConsumerSync<LeafAddress>;
-	/** The target port number, respected by Ant and Porffor. */
+	/** The target port number, respected by Ant and Porffor. Supported by Belladonna. */
 	port?: number;
 }
 /** @deprecated */

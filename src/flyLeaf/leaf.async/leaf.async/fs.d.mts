@@ -81,7 +81,7 @@ export type FsEventFlag = LeafFsEventFlag;
 export interface LeafFsEvent {
 	/**  */
 	flag?: LeafFsEventFlag;
-	/** Exact type of the file system event within the watched scope. Fly Leaf defines the types of events below, which tries to be close to Deno's behaviour but cannot guarantee 100% behaviour match.
+	/** Exact type of the file system event within the watched scope. Fly Leaf defines the types of events below, which tries to be close to Deno's behaviour but cannot guarantee 100% behaviour match, as Deno's own behaviour is flaky across different platforms at best.
 	* - `access`: Object accessed. This can be close-after-write or a change in the last access timestamp.
 	* - `create`: Object appeared in the scope.
 	* - `modify`: Object attribute or data changed.
@@ -97,10 +97,10 @@ export type FsEvent = LeafFsEvent;
 
 /** A filesystem watcher handle. */
 export interface LeafFsWatcher extends AsyncIterable<LeafFsEvent>, DisposableObject, Disposable {
-	/** Stop and close the filesystem watcher. */
+	/** Stop and close the filesystem watcher. The async iterable will close after the method is called. */
 	close(): void;
-	/** Stop and close the filesystem watcher. */
-	return?: () => Promise<IteratorResult<LeafFsEvent>>;
+	/** Stop and close the filesystem watcher. What's supplied as the first argument is returned as-is as the iterator result. The async iterable will close after the method is called, but the value supplied here will not surface in the actual watcher. */
+	return?: <T>(x?: T) => Promise<IteratorResult<T>>;
 }
 /** Deno-compatible alias. */
 export type FsWatcher = LeafFsWatcher;
@@ -214,13 +214,14 @@ export interface LeafSymlinkOptions {
 export type SymlinkOptions = LeafSymlinkOptions;
 
 export interface LeafWatchOptions {
-	/**  */
+	/** Monitor all children if the target is a folder. Defaults to `true`. */
 	recursive?: boolean;
-	/**  */
+	/** The path(s) to sieve out from the returned events. Ignoring a folder also ignores everything contained within it.
+	*
+	* Do note that relative paths are resolved against the working directory of the current runtime instance, not the specified path. Paths being sieved out may also require read permissions depending on the runtime. */
 	ignore?: string|string[];
 }
-/** Deno-compatible alias. */
-export type WatchOptions = LeafWatchOptions;
+// The Deno-compatible alias doesn't exist.
 
 /** Options for writing. */
 export interface LeafWriteFileOptions extends WrappedAbortSignal {
@@ -286,7 +287,7 @@ export function truncate(path: string, size?: number): Promise<void>;
 export function umask(mask?: number): number;
 /** Change the access and modification time, akin to `touch -c -a` and `touch -c -m`. Time can be either UNIX epoch seconds or Date objects. */
 export function utime(path: string|URL, atime: number|Date, mtime: number|Date): Promise<void>;
-/** (WIP) Start observation of file system events of an existing file or an existing folder.
+/** (WIP) Start observation of file system events of an existing file or folder.
 *
 * Some user actions can be perceived as singular, yet generating multiple events. Availability of different events and even file system observation itself differ between different OSes. Some host runtimes also coalesce various different event types down to a reduced set, which Fly Leaf will attempt a more granular best-effort reconstruction. Read `LeafFsEvent.kind` for details. */
 export function watchFs(path: string|URL, options?: LeafWatchOptions): LeafFsWatcher;

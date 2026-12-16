@@ -76,7 +76,7 @@ export {
 	LeafReadFileOptions, ReadFileOptions,
 	LeafRemoveOptions, RemoveOptions,
 	LeafSymlinkOptions, SymlinkOptions,
-	LeafWatchOptions, WatchOptions,
+	LeafWatchOptions,
 	LeafWriteFileOptions, WriteFileOptions,
 
 	chmod,

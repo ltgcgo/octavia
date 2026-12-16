@@ -31,7 +31,7 @@ export function splitArgs(arg0, arg1, arg2) {
 					switch (typeof arg2) {
 						case "function": {
 							if (arg1?.fn != null) {
-								throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the second argument"));
+								throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the third argument"));
 							};
 							subject = arg2;
 							break;
@@ -52,20 +52,32 @@ export function splitArgs(arg0, arg1, arg2) {
 			entry = arg0;
 			switch (typeof arg1) {
 				case "function": {
+					if (typeof arg0?.fn === "function") {
+						throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the second argument"));
+					};
 					subject = arg1;
 					break;
+				};
+				default: {
+					if (typeof arg0?.fn !== "function") {
+						throw(new TypeError("Expected 'fn' field in the first argument to be a test function"));
+					};
 				};
 			};
 		};
 	};
-	if (entry && !subject) {
+	if (!subject) {
 		subject = entry.fn;
 	};
 	if (name == null) {
 		name = entry?.name ?? subject?.name;
 	};
 	if (!(name?.length > 0)) {
-		throw(new TypeError("The test name can't be empty"));
+		if (subject) {
+			throw(new TypeError("The test name can't be empty"));
+		} else {
+			throw(new TypeError("The test function must have a name"));
+		}
 	};
 	return [name, entry, subject];
 };

@@ -51,7 +51,6 @@ declare global {
 		export type ReadFileOptions = LeafTypes.ReadFileOptions;
 		export type RemoveOptions = LeafTypes.RemoveOptions;
 		export type SymlinkOptions = LeafTypes.SymlinkOptions;
-		export type WatchOptions = LeafTypes.WatchOptions;
 		export type WriteFileOptions = LeafTypes.WriteFileOptions;
 		// Web server.
 		export type HttpServer<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.HttpServer<T>;

@@ -32,7 +32,7 @@ If you're sure a crashing component is intended for a web-compliant environment 
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 
 ### Deno globals
-The Fly Leaf loader can be used if a component expects Deno globals, which is always the recommended way of using. If provided in releases, you can use the `bell ...` (Belladonna) helper instead. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
+Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. If provided in releases, you can also use the `bell ...` (Belladonna) helper instead for the same behaviour. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
 
 - Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
@@ -117,16 +117,15 @@ Despite the documented support floor, unless your requirements state otherwise, 
 - [**Deno**](https://deno.land/): Supported.
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
-- Generic browser: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
-- Generic WinterTC: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
 - [**Node.js**](https://nodejs.org): WIP.
 - [**Porffor**](https://porffor.dev/): WIP.
   - Not recommended for validation due to upfront AOT costs. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
 - [Andromeda](https://tryandromeda.dev/): Investigating.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/): Investigating. Async-only.
 - [LLRT](https://github.com/awslabs/llrt): Investigating.
+- Generic browser: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
+- Generic WinterTC: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
 - [~~a-Shell `JSC`~~](https://github.com/holzschu/a-shell/blob/master/man/man1/jsc.1): Out of scope. Basic FS access, insufficient platform APIs.
 - [~~Boa~~](https://github.com/boa-dev/boa): Out of scope. Not an actual runtime.
 - [~~Javy~~](https://github.com/bytecodealliance/javy): Out of scope. Insufficient platform APIs.
@@ -147,6 +146,16 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
 
 - IMM: `import.meta.main`
 - UEP: `NODE_USE_ENV_PROXY`-->
+
+### Serverless
+- [AWS Lambda](https://aws.amazon.com/lambda/): Investigating. Async-only, requires streamed response. May use either Node.js or LLRT, the latter of which doesn't meet the requirement.
+  - Requires [Lambda RIE](https://github.com/aws/aws-lambda-runtime-interface-emulator).
+- [StarlingMonkey](https://github.com/bytecodealliance/StarlingMonkey): Investigating. Async-only.
+  - [Fastly Compute](https://www.fastly.com/products/edge-compute): Requires [Viceroy](https://github.com/fastly/Viceroy).
+  - [GCore FastEdge](https://www.gcore.com/fastedge).
+- [`workerd`](https://github.com/cloudflare/workerd): Investigating. Async-only.
+  - [Cloudflare Workers](https://developers.cloudflare.com/workers/).
+- Generic Service Worker: Investigating. Async-only. Also used as the foundation for `workerd` and StarlingMonkey.
 
 ### Additional features
 #### Common baseline
