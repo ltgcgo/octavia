@@ -13,8 +13,8 @@ const RealSetTimeout = self.setTimeout;
 
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setInterval_(func, duration) {
-	const response = RealSetInterval(func, duration);
+export function _leaf_web_setInterval_(...args) {
+	const response = RealSetInterval.apply(null, args);
 	if (typeof response === "number") {
 		return response;
 	} else {
@@ -34,8 +34,8 @@ export function _leaf_web_clearInterval_(handle) {
 };
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setTimeout_(func, duration) {
-	const response = RealSetTimeout(func, duration);
+export function _leaf_web_setTimeout_(...args) {
+	const response = RealSetTimeout.apply(null, args);
 	if (typeof response === "number") {
 		return response;
 	} else {

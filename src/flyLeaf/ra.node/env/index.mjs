@@ -128,8 +128,8 @@ export function unrefTimer(scheduleId) {
 
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setInterval_(func, duration) {
-	const response = NodeTimers.setInterval(func, duration);
+export function _leaf_web_setInterval_(...args) {
+	const response = NodeTimers.setInterval.apply(null, args);
 	if (isCallSiteInternal()) return response;
 	return schedulePool.assign(response);
 };
@@ -144,8 +144,8 @@ export function _leaf_web_clearInterval_(handle) {
 };
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setTimeout_(func, duration) {
-	const response = NodeTimers.setTimeout(func, duration);
+export function _leaf_web_setTimeout_(...args) {
+	const response = NodeTimers.setTimeout.apply(null, args);
 	if (isCallSiteInternal()) return response;
 	return schedulePool.assign(response);
 };

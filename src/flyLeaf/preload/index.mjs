@@ -100,7 +100,7 @@ export default async function loadGlobal(LeafInstance) {
 
 	if (printTrace > 0) {
 		const leafVersion = Leaf.version;
-		console.debug(`[\x1b[1;37mFly Leaf\x1b[0m] Activated v${leafVersion.flyLeaf}, backend ${leafVersion.backend} v${leafVersion.release ?? "<unknown>"}, Deno v${leafVersion.deno}.`);
+		console.debug(`[\x1b[1;37mFly Leaf\x1b[0m] Activated v${leafVersion.flyLeaf}, backend ${leafVersion.backend} v${leafVersion.release ?? "<unknown>"}, API v${leafVersion.deno}.`);
 	};
 
 	setTimeout(async () => {

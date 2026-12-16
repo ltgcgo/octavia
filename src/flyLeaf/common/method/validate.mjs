@@ -73,11 +73,11 @@ export function splitArgs(arg0, arg1, arg2) {
 		name = entry?.name ?? subject?.name;
 	};
 	if (!(name?.length > 0)) {
-		if (subject) {
+		if (entry) {
 			throw(new TypeError("The test name can't be empty"));
 		} else {
 			throw(new TypeError("The test function must have a name"));
-		}
+		};
 	};
 	return [name, entry, subject];
 };

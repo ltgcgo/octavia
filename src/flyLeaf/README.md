@@ -32,9 +32,9 @@ If you're sure a crashing component is intended for a web-compliant environment 
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 
 ### Deno globals
-Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. If provided in releases, you can also use the `bell ...` (Belladonna) helper instead for the same behaviour. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
+Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. If provided in releases, you can also use Belladonna instead for more or less the same behaviour. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
 
-- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
+- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
@@ -43,7 +43,7 @@ Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, 
 
 Async-only variants are available as well.
 
-- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
@@ -152,7 +152,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
   - Requires [Lambda RIE](https://github.com/aws/aws-lambda-runtime-interface-emulator).
 - [StarlingMonkey](https://github.com/bytecodealliance/StarlingMonkey): Investigating. Async-only.
   - [Fastly Compute](https://www.fastly.com/products/edge-compute): Requires [Viceroy](https://github.com/fastly/Viceroy).
-  - [GCore FastEdge](https://www.gcore.com/fastedge).
+  - [GCore FastEdge](https://www.gcore.com/fastedge): Requires [FastEdge Run](https://github.com/G-Core/FastEdge-wit).
 - [`workerd`](https://github.com/cloudflare/workerd): Investigating. Async-only.
   - [Cloudflare Workers](https://developers.cloudflare.com/workers/).
 - Generic Service Worker: Investigating. Async-only. Also used as the foundation for `workerd` and StarlingMonkey.

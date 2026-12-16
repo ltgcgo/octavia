@@ -38,6 +38,7 @@ const RealFunction = globalThis.Function;
 const NodeProcess = globalThis.process;
 const NodeClassBuffer = globalThis.Buffer;
 const NodeClearImmediate = globalThis.clearImmediate;
+const NodeSetImmediate = globalThis.setImmediate;
 
 const CleanedNodeEnv = NodeProcess && self.Bun && {};
 const OverlaidNodeProcess = NodeProcess && self.Bun && _leaf_yield_(NodeProcess, {
@@ -255,6 +256,7 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 			default: {
 				debugMode && console.debug(`Vergilius loaded: Node.`);
 				setInternalOnlyProperty(thisTarget, "Buffer", NodeClassBuffer);
+				setInternalOnlyProperty(thisTarget, "setImmediate", NodeSetImmediate);
 				setInternalOnlyProperty(thisTarget, "clearImmediate", NodeClearImmediate);
 				thisTarget.global = getRestrictedView(thisTarget, [
 					"FinalizationRegistry"

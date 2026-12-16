@@ -62,7 +62,7 @@ const blacklistedConstructors = new Set([
 	BigInt64Array,
 	Float64Array
 ]);
-const blacklistedExact = new Set([]);
+const blacklistedExact = new Set();
 if (globalThis.Buffer) {
 	// Hot loop calls from Node.js (`internal:undici`).
 	blacklistedExact.add(Buffer.alloc);
@@ -75,6 +75,8 @@ if (globalThis.process) {
 	process.binding && blacklistedExact.add(process.binding);
 	blacklistedExact.add(process.nextTick); // Hot loop calls from Bun internals.
 };
+const blacklistedReturns = new Set();
+globalThis.setImmediate && blacklistedReturns.add(setImmediate);
 
 const b64Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
 const dummyU8 = new Uint8Array(8);
@@ -510,7 +512,15 @@ export function wrapProxies(victim, tree, options = {
 			const copiedArgs = [];
 			for (let i = 0; i < args.length; i ++) {
 				const arg = deepUnwrap(args[i]);
-				if ((typeof arg === "function" || typeof arg?.apply === "function") && !blacklistedConstructors.has(arg)) {
+				if (
+					(
+						typeof arg === "function" ||
+						typeof arg?.apply === "function"
+					) && !(
+						blacklistedConstructors.has(arg) ||
+						blacklistedReturns.has(deepUnwrap(target))
+					)
+				) {
 					const newKeyTree = tree.slice();
 					newKeyTree.push(`${newKeyTree.pop()}<${invokeId}>{${i}}`);
 					copiedArgs.push(wrapProxies(arg, newKeyTree, options));
@@ -528,12 +538,18 @@ export function wrapProxies(victim, tree, options = {
 				console.info(`[\x1b[1;33mCALL\x1b[0m] ${tree.join(".")}(): <${invokeId}>`);
 			};
 			try {
-				const response = target.apply(deepUnwrap(thisArg), args);
+				const response = deepUnwrap(target.apply(deepUnwrap(thisArg), args));
 				if (disablePrint) {
 				} else if (inspectTrace > 1) {
 					console.info(`[\x1b[1;32mDONE\x1b[0m] ${tree.join(".")}<${invokeId}>() => ${visualiseValue(response)}`);
 				};
-				if (!blacklistedConstructors.has(response?.constructor) && (sniffOnly || inspectTrace > 1)) {
+				if (
+					!(
+						blacklistedConstructors.has(response?.constructor) ||
+						blacklistedReturns.has(deepUnwrap(target))
+					) &&
+					(sniffOnly || inspectTrace > 1)
+				) {
 					const newKeyTree = tree.slice();
 					newKeyTree.push(`${newKeyTree.pop()}<${invokeId}>()`);
 					return wrapProxies(response, newKeyTree, options);
