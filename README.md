@@ -1,7 +1,7 @@
 # Octavia
 > **Warning**
 >
-> While using AI to help understand the codebase is allowed, using AI to contribute without knowledge is strictly forbidden for this project. People using AI models to contribute without understanding will be banned. Read [AGENT.md](AGENT.md) for further details.
+> While using AI to help understand the codebase is allowed, using AI to contribute without understanding will be banned. Read [AGENT.md](AGENT.md) for further details.
 
 🎻 Event-driven multi-standard MIDI tool chain. State tracking, parsing, serializing.
 
