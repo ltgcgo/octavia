@@ -6,78 +6,77 @@
 
 /// <reference path="../../leaf.async/index.d.mts" />
 
+const msgNoEmpty = "The test name can't be empty";
+const msgNotFunc = "Missing test function";
+
 /** Should follow Deno `Deno.test` behaviour, including argument ignorance.
 * @param {Leaf.LeafBenchmarkEntry|Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>|string} arg0
 * @param {Leaf.LeafBenchmarkEntry|Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>} arg1
 * @param {Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession} arg2
-* @returns {[string, Leaf.LeafBenchmarkEntry, Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>]} */
-export function splitArgs(arg0, arg1, arg2) {
+* @param {"test"|"bench"} source
+* @returns {[string, Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>, Leaf.LeafBenchmarkEntry]} */
+export function splitArgs(arg0, arg1, arg2, source = "test") {
 	// Name: arg > entry.name > func.name; entry.name cannot co-exist with other ones
 	// Subject: arg > entry.fn; entry.fn cannot co-exist with other ones
 	let name, entry, subject;
 	switch (typeof arg0) {
 		case "string": {
+			if (arg0.length < 1) {
+				throw(new TypeError(msgNoEmpty));
+			};
 			name = arg0;
-			switch (typeof arg1) {
-				case "function": {
-					subject = arg1;
-					break;
+			if (typeof arg1 === "function") {
+				subject = arg1;
+			} else if (typeof arg2 === "function") {
+				if (arg1.fn) {
+					throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the third argument"));
 				};
-				default: {
-					if (arg1?.name != null) {
-						throw(new TypeError("Unexpected 'name' field in options, test name is already provided as the first argument"));
-					};
-					entry = arg1;
-					switch (typeof arg2) {
-						case "function": {
-							if (arg1?.fn != null) {
-								throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the third argument"));
-							};
-							subject = arg2;
-							break;
-						};
-						default: {
-							throw(new TypeError("Missing test function"));
-						};
-					};
+				if (arg1.name) {
+					throw(new TypeError("Unexpected 'name' field in options, test name is already provided as the first argument"));
 				};
+				entry = arg1;
+				subject = arg2;
+			} else {
+				throw(new TypeError(msgNotFunc));
 			};
 			break;
 		};
 		case "function": {
+			if (arg0.name?.length < 1) {
+				throw(new TypeError("The test function must have a name"));
+			};
+			if (arg1 != null) {
+				throw(new TypeError(`Unexpected second argument to Deno.${source}()`));
+			};
+			if (arg2 != null) {
+				throw(new TypeError(`Unexpected third argument to Deno.${source}()`));
+			};
 			subject = arg0;
+			name = subject.name;
 			break;
 		};
 		default: {
-			entry = arg0;
-			switch (typeof arg1) {
-				case "function": {
-					if (typeof arg0?.fn === "function") {
-						throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the second argument"));
-					};
-					subject = arg1;
-					break;
+			if (typeof arg1 === "function") {
+				if (arg0.fn) {
+					throw(new TypeError("Unexpected 'fn' field in options, test function is already provided as the second argument"));
 				};
-				default: {
-					if (typeof arg0?.fn !== "function") {
-						throw(new TypeError("Expected 'fn' field in the first argument to be a test function"));
-					};
+				entry = arg0;
+				subject = arg1;
+			} else {
+				if (typeof arg0.fn !== "function") {
+					throw(new TypeError("Expected 'fn' field in the first argument to be a test function"));
 				};
+				entry = arg0;
+				subject = arg0.fn;
+			};
+			name = entry.name ?? subject.name;
+			if (name.length < 1) {
+				throw(new TypeError(msgNoEmpty));
+			};
+			if (typeof name !== "string") {
+				name = "";
 			};
 		};
 	};
-	if (!subject) {
-		subject = entry.fn;
-	};
-	if (name == null) {
-		name = entry?.name ?? subject?.name;
-	};
-	if (!(name?.length > 0)) {
-		if (entry) {
-			throw(new TypeError("The test name can't be empty"));
-		} else {
-			throw(new TypeError("The test function must have a name"));
-		};
-	};
-	return [name, entry, subject];
+	return [name, subject, entry];
 };
