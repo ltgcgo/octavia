@@ -4,6 +4,8 @@
 
 "use strict";
 
+import { runBellValidator } from "../constant/validate.mjs";
+
 /** Activated Belladonna-compatible helpers are always assumed to...
 * - Take care of the lifecycle of certain operations, including validation execution. */
 export let isBellActive = false
@@ -15,4 +17,6 @@ export function _bell_setState_(isActive = true) {
 };
 
 /** Signal to Fly Leaf internals about finishing waiting for all top level awaits and evaluation of the module graph. */
-export function _bell_life_tlaEnd_() {};
+export async function _bell_life_tlaEnd_() {
+	await runBellValidator();
+};

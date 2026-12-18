@@ -24,7 +24,7 @@ export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSessi
 	/** When evaludated to `true`, the validator shall be ignored.
 	*
 	* Behaviour depends on runtime and method of execution.
-	* - On pure fallback and aided fallback, ignored entries are discarded upon calling to not waste memory.
+	* - On pure fallback and aided fallback, ignored entries are discarded upon calling to not waste memory, with the ignored entry printed to the console at the same time if applicable.
 	* - On Deno-derivatives, ignored entries are discarded just before their execution. */
 	ignore?: boolean; // FVP
 	/** When `true`, the subject are prevented from causing the runtime to quit prematurely. Defaults to the value of the parent, or `false` if with no parent. */

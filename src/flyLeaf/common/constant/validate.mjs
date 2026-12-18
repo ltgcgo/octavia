@@ -62,7 +62,6 @@ const hookEachAfter = []; // Stack.
 const hookAllBefore = []; // Queue. Only use this with Belladonna!
 /** @type {import("../../leaf.async/leaf.async/conventions.d.mts").MethodRunnable[]} */
 const hookAllAfter = []; // Stack. Only use this with Belladonna!
-/** @type {import("../../leaf.async/index.d.mts").LeafCheckEntry[]|import("../../leaf.full/index.d.mts").LeafBenchmarkEntry[]} */
 const registered = []; // Queue. Only use this with Belladonna!
 let currentContext;
 /** @type {[string, Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>, Leaf.LeafBenchmarkEntry|Leaf.LeafCheckEntry]?} */
@@ -178,6 +177,7 @@ const scheduleJob = function (isHook, name, subject, entry, context) {
 		context[KeyEmbedError] = err;
 		failedAny = true;
 		context[KeyEntryState] = 2;
+		messages.validatorState(0);
 	})/*.finally(async () => {
 		if (isHook === 0 && context[KeyRunCount] > 0) {
 			scheduleJob(isHook, name, subject, entry, context);
@@ -185,22 +185,37 @@ const scheduleJob = function (isHook, name, subject, entry, context) {
 	})*/;
 };
 
+export const runBellValidator = async () => {
+	switch (validateType) {
+		case 1: {
+			// Benchmarks.
+			break;
+		};
+		case 2: {
+			// Checks.
+			break;
+		};
+	};
+};
+
 // Exposed stuff.
 const ValidatorInternals = {};
 /** @returns {void} */
 ValidatorInternals.benchExternal = function (args) {
 	if (useAndTestTypeFail(1)) return;
-	const [name, subject, entry] = splitArgs.apply(null, args);
 	if (isBellActive) {
+		registered.push(args);
 	} else {
+		const [name, subject, entry] = splitArgs.apply(null, args);
 	};
 };
 /** @returns {void} */
 ValidatorInternals.testExternal = function (args) {
 	if (useAndTestTypeFail(2)) return;
-	const [name, subject, entry] = splitArgs.apply(null, args);
 	if (isBellActive) {
+		registered.push(args);
 	} else {
+		const [name, subject, entry] = splitArgs.apply(null, args);
 		if (entry?.ignore) {
 			console.info(messages.entryCheckStart
 				.replace("<name>", name)
@@ -253,8 +268,12 @@ ValidatorInternals.testExternal = function (args) {
 				console.info(messages.entryCheckErrorDesc
 					.replace("<error>", errorShown)
 				);
+				if (err.stack) {
+					console.info(err.stack.replace(`${err.name}: ${err.message}\n`, ""));
+				};
 				console.info(messages.titleFailure);
 				console.info(errorSharedLine);
+				console.info("");
 			};
 			if (failedAny) Deno.exitCode = 1;
 		}, null);
