@@ -8,3 +8,7 @@ import Leaf from "../leaf.async/index.mjs";
 import loadGlobal from "../preload/index.mjs";
 
 await loadGlobal(Leaf);
+//console.debug(Leaf._bell_life_tlaEnd_);
+
+// Used by helpers like Belladonna. Ignored by runtime preloaders.
+export default Leaf;

@@ -6,16 +6,24 @@
 
 "use strict";
 
-import { _leaf_yield_ } from "../common/util/overlay.mjs";
+import { _leaf_apply_, _leaf_copyTo_, _leaf_yield_ } from "../common/util/overlay.mjs";
+import { overlays as bellOverlays } from "../common/util/bellHook.mjs"; // Move this to dedicated ones.
+import * as BaseValidatorOverlay from "../common/method/validate.mjs"; // Move this to dedicated ones.
 
 export * from "./export.mjs";
 
 import * as leafGlobalBase from "./export.mjs";
-const defaultExports = _leaf_yield_(leafGlobalBase, leafGlobalBase._leaf_overlay_);
+let defaultExports = _leaf_yield_(leafGlobalBase, leafGlobalBase._leaf_overlay_, false, [
+	"_leaf_overlay_"
+]);
 if (Symbol.toStringTag) {
 	defaultExports[Symbol.toStringTag] = "Leaf";
 };
 
 // Place the actual validation implementations below, including native ones.
+// The implementation below forces the fallback to activate.
+defaultExports = _leaf_apply_(defaultExports, bellOverlays);
+defaultExports = _leaf_copyTo_(defaultExports, BaseValidatorOverlay);
 
-export default defaultExports;
+const finalExports = defaultExports;
+export default finalExports;

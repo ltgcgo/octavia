@@ -12,9 +12,17 @@ const LeafCopiedView = class LeafCopiedView {};
 * @template T
 * @param {T} target
 * @param {Record<string, any>} source
+* @param {any[]|Set<any>} [ignore]
 * @returns {T} */
-export function _leaf_copyTo_(target, source, overwrite = false) {
+export function _leaf_copyTo_(target, source, overwrite = false, ignore = []) {
+	if (!(ignore instanceof Set)) {
+		ignore = new Set(ignore);
+	};
 	for (const key in source) {
+		if (ignore.has(key)) {
+			//console.debug(`Skipped "${key}".`);
+			continue;
+		};
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
 		if (descriptor != null) {
 			if (
@@ -57,9 +65,17 @@ export function _leaf_copyTo_(target, source, overwrite = false) {
 * @template T
 * @param {T} ingest
 * @param {PropertyDescriptorMap} overlays
+* @param {any[]|Set<any>} [ignore]
 * @returns {T} */
-export function _leaf_apply_(ingest, overlays = {}, overwrite = false) {
+export function _leaf_apply_(ingest, overlays = {}, overwrite = false, ignore = []) {
+	if (!(ignore instanceof Set)) {
+		ignore = new Set(ignore);
+	};
 	for (const overlayKey in overlays) {
+		if (ignore.has(overlayKey)) {
+			//console.debug(`Skipped "${overlayKey}".`);
+			continue;
+		};
 		const overlay = overlays[overlayKey];
 		const oldValue = ingest[overlayKey];
 		//console.debug(`Applied: ${overlayKey}`);
@@ -74,10 +90,18 @@ export function _leaf_apply_(ingest, overlays = {}, overwrite = false) {
 * @template T
 * @param {T} ingest
 * @param {PropertyDescriptorMap} overlays
+* @param {any[]|Set<any>} [ignore]
 * @returns {T} */
-export function _leaf_yield_(ingest, overlays = {}, overwrite = false) {
+export function _leaf_yield_(ingest, overlays = {}, overwrite = false, ignore = []) {
+	if (!(ignore instanceof Set)) {
+		ignore = new Set(ignore);
+	};
 	const newObject = new LeafCopiedView();
 	for (const key in ingest) {
+		if (ignore.has(key)) {
+			//console.debug(`Skipped "${key}".`);
+			continue;
+		};
 		//console.debug(self.process ? "yes" : "no");
 		//console.debug(self.process?.nextTick);
 		const descriptor = Object.getOwnPropertyDescriptor(ingest, key);
@@ -91,6 +115,6 @@ export function _leaf_yield_(ingest, overlays = {}, overwrite = false) {
 			newObject[key] = value;
 		};
 	};
-	_leaf_apply_(newObject, overlays, overwrite);
+	_leaf_apply_(newObject, overlays, overwrite, ignore);
 	return newObject;
 };
