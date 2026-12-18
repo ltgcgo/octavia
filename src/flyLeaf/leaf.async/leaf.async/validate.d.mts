@@ -21,14 +21,22 @@ export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSessi
 	fn: LeafTestSubject<T>; // FVP
 	/** Name of the validator. */
 	name: string; // FVP
-	/** When evaludated to `true`, the validator shall be ignored. */
+	/** When evaludated to `true`, the validator shall be ignored.
+	*
+	* Behaviour depends on runtime and method of execution.
+	* - On pure fallback and aided fallback, ignored entries are discarded upon calling to not waste memory.
+	* - On Deno-derivatives, ignored entries are discarded just before their execution. */
 	ignore?: boolean; // FVP
 	/** When `true`, the subject are prevented from causing the runtime to quit prematurely. Defaults to the value of the parent, or `false` if with no parent. */
 	sanitizeExit?: boolean;
 }
 /** Commonly used container for a subject. */
 export interface LeafValidatorCommon<T extends LeafBenchmarkSession|LeafCheckSession> extends LeafValidatorBase<T> {
-	/** Only run entries with this set to `true` and fail the entire validator, when at least one validator entry sets this to `true`. */
+	/** Only run entries with this set to `true` and set the entire validator as failed, when at least one validator entry sets this to `true`.
+	*
+	* Behaviour depends on runtime and method of execution.
+	* - On pure fallback, only entries with this explicitly set to `false` will not be run.
+	* - On Deno-derivatives and aided fallback, this behaves as stated. */
 	only?: boolean;
 	/** Permissions to execute the validator entry. Limitations of the permission system in Fly Leaf still applies.
 	*

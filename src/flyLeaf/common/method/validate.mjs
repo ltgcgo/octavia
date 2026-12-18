@@ -18,3 +18,11 @@ export function bench(...args) {
 export function test(...args) {
 	ValidatorInternals.testExternal(args);
 };
+test.ignore = null;
+test.only = null;
+test.beforeAll = ValidatorInternals.testBeforeAllExternal;
+test.beforeEach = ValidatorInternals.testBeforeEachExternal;
+test.afterEach = ValidatorInternals.testAfterEachExternal;
+test.afterAll = ValidatorInternals.testAfterAllExternal;
+test.sanitizer = null;
+test.each = null;
