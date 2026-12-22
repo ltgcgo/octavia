@@ -77,18 +77,6 @@ const populatePathReplace = function () {
 		//console.debug(pathReplace);
 	};
 };
-/** @param {string} unclean
-* @returns {string} */
-const replacePaths = (unclean) => {
-	let result = unclean;
-	for (const [replaceWith, pathPosix, pathUrl, pathWindows] of pathReplace) {
-		result = result
-			.replaceAll(pathUrl, replaceWith)
-			.replaceAll(pathPosix, replaceWith)
-			.replaceAll(pathWindows, replaceWith);
-	};
-	return result;
-};
 
 // The internal store.
 let failedAny = false;
@@ -117,7 +105,7 @@ const getRootContext = function (rootClass, name) {
 const getStackPath = function (err, targetDepth = 0, stopHere = false) {
 	//const skipDepth = 4;
 	if (typeof err !== "object") {
-		return "<invalid>";
+		return "<N/A>";
 		//return stopHere ? "<invalid>" : getStackPath(new Error(), targetDepth + skipDepth, true);
 	};
 	let depth = 0;
@@ -145,6 +133,18 @@ const getStackPath = function (err, targetDepth = 0, stopHere = false) {
 		depth ++;
 	};
 	return "<breached>";
+};
+/** @param {string} unclean
+* @returns {string} */
+const replacePaths = (unclean) => {
+	let result = unclean;
+	for (const [replaceWith, pathPosix, pathUrl, pathWindows] of pathReplace) {
+		result = result
+			.replaceAll(pathUrl, replaceWith)
+			.replaceAll(pathPosix, replaceWith)
+			.replaceAll(pathWindows, replaceWith);
+	};
+	return result;
 };
 /** @param {0|1|2|3|4} isHook // subject, beforeAll, beforeEach, afterEach, afterAll
 * @param {string} name
@@ -256,6 +256,13 @@ export const runBellValidator = async (path) => {
 				.replace("<path>", path)
 			);
 			let entireDuration = 0;
+			for (const e of hookAllBefore) {
+				try {
+					await e.apply(null);
+				} catch (err) {
+					// What to put in this hook?
+				};
+			};
 			const errors = [];
 			const flakies = [];
 			const ignored = [];
@@ -268,6 +275,13 @@ export const runBellValidator = async (path) => {
 					continue;
 				};
 				messages.showCheckStart(name);
+				for (const e of hookEachBefore) {
+					try {
+						await e.apply(null);
+					} catch (err) {
+						// What to put in this hook?
+					};
+				};
 				const checkContext = getRootContext(LeafCheckSession, name);
 				if (entry?.repeats >= 1) {
 					checkContext[KeyRunCount] += Math.floor(entry.repeats);
@@ -286,6 +300,13 @@ export const runBellValidator = async (path) => {
 					checkContext[KeyEntryState] = 2;
 					messages.validatorState(0);
 					errors.push([name, getStackPath(err, 0), err]);
+				};
+				for (const e of hookEachAfter) {
+					try {
+						await e.apply(null);
+					} catch (err) {
+						// What to put in this hook?
+					};
 				};
 				messages.showCheckStop(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
 				entireDuration += currentContext[KeyDuration];
@@ -320,6 +341,13 @@ export const runBellValidator = async (path) => {
 				);
 				console.error(messages.footerCheckFail);
 				Deno.exitCode = 1;
+			};
+			for (const e of hookAllAfter) {
+				try {
+					await e.apply(null);
+				} catch (err) {
+					// What to put in this hook?
+				};
 			};
 			break;
 		};
