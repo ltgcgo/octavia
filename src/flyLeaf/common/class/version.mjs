@@ -26,7 +26,7 @@ export default class LeafVersion {
 	* @type {string} */
 	release;
 	/** @type {string} */
-	flyLeaf = "0.0.7";
+	flyLeaf = "0.0.8";
 	/** @type {boolean} */
 	asyncOnly;
 	/** @type {import("../../leaf.full/leaf.full/env.d.mts").DenoVersion|import("../../leaf.full/leaf.full/env.d.mts").NodeVersion} */

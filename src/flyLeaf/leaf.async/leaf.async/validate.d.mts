@@ -27,18 +27,18 @@ export interface LeafValidatorBase<T extends LeafBenchmarkSession|LeafCheckSessi
 	* - On pure fallback, ignored entries are discarded upon calling to not waste memory, with the ignored entry printed to the console at the same time if applicable.
 	* - On Deno-derivatives and aided fallback, ignored entries are discarded just before their execution. */
 	ignore?: boolean; // FVP
-	/** When `true`, the subject are prevented from causing the runtime to quit prematurely. Defaults to the value of the parent, or `false` if with no parent. */
+	/** (WIP) When `true`, the subject are prevented from causing the runtime to quit prematurely. Defaults to the value of the parent, or `false` if with no parent. */
 	sanitizeExit?: boolean;
 }
 /** Commonly used container for a subject. */
 export interface LeafValidatorCommon<T extends LeafBenchmarkSession|LeafCheckSession> extends LeafValidatorBase<T> {
-	/** Only run entries with this set to `true` and set the entire validator as failed, when at least one validator entry sets this to `true`.
+	/** (WIP) Only run entries with this set to `true` and set the entire validator as failed, when at least one validator entry sets this to `true`.
 	*
 	* Behaviour depends on runtime and method of execution.
 	* - On pure fallback, only entries with this explicitly set to `false` will not be run.
 	* - On Deno-derivatives and aided fallback, this behaves as stated. */
 	only?: boolean;
-	/** Permissions to execute the validator entry. Limitations of the permission system in Fly Leaf still applies.
+	/** (WIP) Permissions to execute the validator entry. Limitations of the permission system in Fly Leaf still applies.
 	*
 	* - When set to `"inherit"`, the permissions granted to the current process are kept as-is.
 	* - When set to `"none"`, all permissions are revoked for the validator entry. */
@@ -47,11 +47,11 @@ export interface LeafValidatorCommon<T extends LeafBenchmarkSession|LeafCheckSes
 
 /** Descriptions of a single benchmark entry. */
 export interface LeafBenchmarkEntry extends LeafValidatorCommon<LeafBenchmarkSession> {
-	/** When `true`, the benchmark entry is used as the baseline. (For all benchmarks in a file or in a group only?)
+	/** (WIP) When `true`, the benchmark entry is used as the baseline. (For all benchmarks in a file or in a group only?)
 	*
 	* The first benchmark entry designated as the baseline within a group is chosen as the true baseline. */
 	baseline?: boolean;
-	/** Group name of the benchmark entry.
+	/** (WIP) Group name of the benchmark entry.
 	*
 	* Grouped benchmarks produce grouped summaries, with performance figures of each benchmark entry are compared against each other. */
 	group?: string;
@@ -88,11 +88,11 @@ export interface LeafBenchmarkHost {
 
 /** Session context of a benchmark. */
 export interface LeafBenchmarkSession extends LeafBaseSession {
-	/** Reset the timer. This is used to rule time spent on preparation work out of benchmarking.
+	/** (WIP) Reset the timer. This is used to rule time spent on preparation work out of benchmarking.
 	*
 	* On Deno-derivatives, timer resets should not be used for benchmarks averaging below 10 µs, in which the method would be a no-op with overhead remaining, causing warnings to emit. Fly Leaf may change the behaviour due to feasibility reasons. */
 	start(): void // FVP
-	/** Stop the timer. This is used to rule time spent on teardown work out of benchmarking.
+	/** (WIP) Stop the timer. This is used to rule time spent on teardown work out of benchmarking.
 	*
 	* On Deno-derivatives, timer resets should not be used for benchmarks averaging below 10 µs, in which the method would be a no-op with overhead remaining, causing warnings to emit. Fly Leaf may change the behaviour due to feasibility reasons. */
 	end(): void; // FVP
@@ -103,27 +103,27 @@ export type BenchContext = LeafBenchmarkSession;
 export interface LeafCheckSession extends LeafBaseSession {
 	/** Parent session context if the current session is a child. */
 	parent?: LeafCheckSession;
-	/** Check if the provided ground truth matches the expected snapshot cached in a snapshot file, error out with the provided message if not.
+	/** (WIP) Check if the provided ground truth matches the expected snapshot cached in a snapshot file, error out with the provided message if not.
 	*
 	* File format for snapshots should be compatible with `assertSnapshot` from [`@std/testing/snapshot`](https://web.archive.org/web/20261020225216/https://jsr.io/@std/testing/doc/snapshot). Filesystem permissions are not needed for snapshots cached at the default location, unless the folder or path has been customised.
 	*
 	* Expectations are stored in the same directory as the check, in `__snapshots__/<snapshotKey>.snap`, where the key is derived from the check and step names. Populate or refresh the expectations by supplying the `--update-snapshots` flag, and the generated expectations must be included in commits. */
 	assertSnapshot<T>(ground: T, message?: string): Promise<void>;
-	/** Check if the provided ground truth matches the expected snapshot cached in a snapshot file.
+	/** (WIP) Check if the provided ground truth matches the expected snapshot cached in a snapshot file.
 	*
 	* File format for snapshots are compatible with `assertSnapshot` from [`@std/testing/snapshot`](https://web.archive.org/web/20261020225216/https://jsr.io/@std/testing/doc/snapshot). Filesystem permissions are not needed for snapshots cached at the default location, unless the folder or path has been customised.
 	*
 	* Expectations are stored in the same directory as the check, in `__snapshots__/<snapshotKey>.snap`, where the key is derived from the vachecklidator and step names. Populate or refresh the expectations by supplying the `--update-snapshots` flag, and the generated expectations must be included in commits. */
 	assertSnapshot<T>(ground: T, options?: LeafExpectationOptions<T>): Promise<void>;
-	/** Execute a step in a parent check or step.
+	/** (WIP) Execute a step in a parent check or step.
 	*
 	* Resolves to `true` if the step succeeded, or `false` otherwise or the step was ignored. Unless the arguments are invalid, this method should never reject. */
 	step(entry: LeafCheckStepEntry): Promise<boolean>;
-	/** Execute a step in a parent check or step.
+	/** (WIP) Execute a step in a parent check or step.
 	*
 	* Resolves to `true` if the step succeeded, or `false` otherwise or the step was ignored. Unless the arguments are invalid, this method should never reject. */
 	step(name: string, subject: LeafTestSubject<LeafCheckSession>): Promise<boolean>;
-	/** Execute a step in a parent check or step.
+	/** (WIP) Execute a step in a parent check or step.
 	*
 	* Resolves to `true` if the step succeeded, or `false` otherwise or the step was ignored. Unless the arguments are invalid, this method should never reject. */
 	step(subject: LeafTestSubject<LeafCheckSession>): Promise<boolean>;
@@ -132,11 +132,11 @@ export type TestContext = LeafCheckSession;
 
 /** Basic container for a check. */
 export interface LeafCheckEntryBase {
-	/** Check if all promises initiated by the check entry are settled upon finishing, ensuring no dangling asynchronous operations, and thus mitigating potential logic bugs and memory leaks.
+	/** (WIP) Check if all promises initiated by the check entry are settled upon finishing, ensuring no dangling asynchronous operations, and thus mitigating potential logic bugs and memory leaks.
 	*
 	* Defaults to the value of the parent, or `false` if with no parent. Subject to runtime feature availability. */
 	sanitizeOps?: boolean;
-	/** Check if all resources (as in Unix file descriptors, including but not limited to open files and network connections) opened by the check entry are closed upon finishing.
+	/** (WIP) Check if all resources (as in Unix file descriptors, including but not limited to open files and network connections) opened by the check entry are closed upon finishing.
 	*
 	* Defaults to the value of the parent, or `false` if with no parent. Affected by runtime feature availability, and is thus the most optimal if all resources are created via `Deno`, `fetch`, `WebSocket` and `WebSocketStream`. */
 	sanitizeResources?: boolean;
@@ -158,7 +158,7 @@ export interface LeafCheckEntry extends LeafValidatorCommon<LeafCheckSession>, L
 	retry?: number; // FVP
 	/** Check can only persist this long in milliseconds, regardless of promise hangs or synchronous hot loops, after which it's considered a failure.
 	*
-	* Only positive integers set the deadline. */
+	* Only positive integers set the deadline. Timed out check entries don't necessarily get terminated mid-run. */
 	timeout?: number; // FVP
 }
 export type TestDefinition = LeafCheckEntry;
@@ -187,34 +187,37 @@ export interface LeafCheckHost {
 	*
 	* To ensure this works correctly in a check file regardless of the presence of Belladonna, only register before registering the actual check entries. */
 	afterEach(subject: MethodRunnable): void;
-	/** Configure sanitiser defaults per module. Overrides command line flags, but is overridden by session context `sanitize*` calls.
+	/** (WIP) Configure sanitiser defaults per module. Overrides command line flags, but is overridden by session context `sanitize*` calls.
 	*
 	* Only affects registerations after this method is called. Recommended to be used before any checks are registered, but can be used multiple times nonetheless. */
 	sanitizer(options?: {}): void;
+	/** (WIP) */
 	each?: () => {};
+	/** (WIP) */
 	ignore?: () => {};
+	/** (WIP) */
 	only?: () => {};
 }
 
 export interface LeafExpectationOptions<T> {
-	/** Folder to put snapshots in. When overridden from the default, filesystem permissions are required. Relative paths are relative to the check file itself. Defaults to `./__snapshots__`. */
+	/** (WIP) Folder to put snapshots in. When overridden from the default, filesystem permissions are required. Relative paths are relative to the check file itself. Defaults to `./__snapshots__`. */
 	dir?: string;
-	/** Message to show upon failure instead of the generated diff. */
+	/** (WIP) Message to show upon failure instead of the generated diff. */
 	msg?: string;
-	/** Name for the snapshot file instead of the derived one. When overridden from the default, filesystem permissions are required. */
+	/** (WIP) Name for the snapshot file instead of the derived one. When overridden from the default, filesystem permissions are required. */
 	name?: string;
-	/** Exact path to put snapshots in. Filesystem permissions are required when set. Relative paths are relative to the check file itself.
+	/** (WIP) Exact path to put snapshots in. Filesystem permissions are required when set. Relative paths are relative to the check file itself.
 	*
 	* This is prioritised over both `dir` and `name`. */
 	path?: string;
-	/** Serialising method to turn a ground truth value into a string.
+	/** (WIP) Serialising method to turn a ground truth value into a string.
 	*
 	* On Deno-derivatives, this defaults to a `Deno.inspect` derivative. The default may be changed in the future to ensure cross-runtime validity. */
 	serializer?: MethodFunctionSync<T, string>;
 }
 export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 
-/** Register a benchmark entry. For preloaded and default-imported Fly Leaf only. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
+/** (WIP) Register a benchmark entry. For preloaded and default-imported Fly Leaf only, granular exports do not have this. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
 * - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the one registered last finishes.
 * - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
@@ -222,7 +225,7 @@ export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 * - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully **with** all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
 export const bench: LeafBenchmarkHost;
 
-/** Register a check entry. For preloaded and default-imported Fly Leaf only. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
+/** Register a check entry. For preloaded and default-imported Fly Leaf only, granular exports do not have this. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
 * - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the one registered last finishes.
 * - When run via Belladonna in pure fallback mode, checks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.

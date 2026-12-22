@@ -27,5 +27,13 @@ if (Symbol.toStringTag) {
 defaultExports = _leaf_apply_(defaultExports, bellOverlays);
 defaultExports = _leaf_copyTo_(defaultExports, BaseValidatorOverlay);
 
+if (!parseFloat(defaultExports.env.get("LEAF_BASIC_VALIDATOR"))) {
+	try {
+		const {test, bench} = await import("./validate/index.mjs");
+		if (test) defaultExports.test = test;
+		if (bench) defaultExports.bench = bench;
+	} catch (err) {};
+};
+
 const finalExports = defaultExports;
 export default finalExports;

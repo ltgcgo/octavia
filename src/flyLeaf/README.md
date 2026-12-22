@@ -5,9 +5,8 @@
 
 > **Warning**
 >
-> _Fly Leaf_ is not yet ready for prime time. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository.
->
-> Once its completion reaches a certain milestone, it will become an independent project just like _Rochelle_ and _Seamstress_. Check relevant information before proceeding to incorporate.
+> - Import/preload via `./src/<entry>/index.mjs` from tagged Git instead of `./dist/<entry>.mjs` on JSR for now. The release artefacts are currently affected by [ESBuild issue #4662](https://github.com/evanw/esbuild/issues/4662).
+> - _Fly Leaf_ is alpha-quality software. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository. It will become an independent project just like _Rochelle_ and _Seamstress_ once its completion reaches a certain milestone, most likely around 0.1.x.
 
 🦕 Continuing Deno's web-first APIs without requiring Deno.
 
@@ -50,12 +49,15 @@ Async-only variants are available as well.
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 
-Directly using Fly Leaf types is possible as well.
+Directly using Fly Leaf types is also possible.
 ```js
 // The async-only variant.
 /** @import {} from "./libs/fly-leaf@ltgcgo/loadAsync.d.mts" */
 // The full variant.
 /** @import {} from "./libs/fly-leaf@ltgcgo/loader.d.mts" */
+// Or via references.
+/// <reference path="./libs/fly-leaf@ltgcgo/loadAsync.d.mts" />
+/// <reference path="./libs/fly-leaf@ltgcgo/loader.d.mts" />
 ```
 ```ts
 // The async-only variant.
@@ -109,23 +111,42 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ |
 | ✓ | ✓ | Node.js | `Node` | `V8` | 22.21+, 24.2+ |
 | ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 21+ |
-| × | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
+| ✕ | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
 
-- [**Ant**](https://antjs.org/): WIP.
-  - If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
-- [**Bun**](https://bun.sh/): WIP.
+| Feature set | An | B | De | E | N | P | T |
+| ----------- | -- | - | -- | - | - | - | - |
+| Benchmark   | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Bundling    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Fetch Extra | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| FFI         | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| HTTP Server | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Networking  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| NoSQL KV    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Permission  | -  | - | ✓  | ✓ | - | - | ✕ |
+| Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| WebGPU      | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+
+- [**Ant**](https://antjs.org/): Supported.
+  - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
+- [**Bun**](https://bun.sh/): Supported.
 - [**Deno**](https://deno.land/): Supported.
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
-- [**Node.js**](https://nodejs.org): WIP.
-- [**Porffor**](https://porffor.dev/): WIP.
-  - Not recommended for validation due to upfront AOT costs. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
+- [**Node.js**](https://nodejs.org): Supported.
+- [**Porffor**](https://porffor.dev/): Supported.
+  - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
-- [Andromeda](https://tryandromeda.dev/): Investigating.
-- [LLRT](https://github.com/awslabs/llrt): Investigating.
-- Generic browser: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
-- Generic WinterTC: Async-only. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
+- [Andromeda](https://tryandromeda.dev/): Postponed. Blocked by a lack of stablised runtime-native APIs.
+- [LLRT](https://github.com/awslabs/llrt): Postponed. Requires additional shims.
+- Generic browser: Async-only, postponed. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
+- Generic WinterTC: Async-only, postponed. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
 - [~~a-Shell `JSC`~~](https://github.com/holzschu/a-shell/blob/master/man/man1/jsc.1): Out of scope. Basic FS access, insufficient platform APIs.
 - [~~Boa~~](https://github.com/boa-dev/boa): Out of scope. Not an actual runtime.
 - [~~Javy~~](https://github.com/bytecodealliance/javy): Out of scope. Insufficient platform APIs.
@@ -142,7 +163,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
 | ✓ | ✓ | Ende | 20261014+ | N/A |
 | ✓ | ✓ | Node.js | 22.18+, 24.2+ | 22.21+, 24.0+ |
 | ✓ | ✓ | Porffor | alpha 20+ | ? |
-| × | ✓ | Txiki.js | ? | ? |
+| ✕ | ✓ | Txiki.js | ? | ? |
 
 - IMM: `import.meta.main`
 - UEP: `NODE_USE_ENV_PROXY`-->
