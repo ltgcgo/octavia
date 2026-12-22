@@ -119,7 +119,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | Bundling    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
 | Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
 | Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Error       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error Types | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
 | Fetch Extra | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
 | FFI         | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
 | File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |

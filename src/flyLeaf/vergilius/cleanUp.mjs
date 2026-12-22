@@ -9,9 +9,9 @@ import {
 	getRestrictedView,
 	setInternalOnlyProperty,
 	stripScriptSourceUrl,
-    wrapProxies
+	wrapProxies
 } from "./restrict.mjs";
-import { getAllowOldWeb } from "./config.mjs";
+import { getAllowOldWeb, getAllowNonWeb } from "./config.mjs";
 import { _leaf_yield_ } from "../common/util/overlay.mjs";
 
 const debugMode = false;
@@ -131,6 +131,7 @@ const MITMFunction = new Proxy(RealFunction, {
 
 /** @param {import("../leaf.full/leaf.full.d.mts")} denoCompatible */
 export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTarget.Ende ?? thisTarget.Deno) {
+	if (getAllowNonWeb()) return;
 	//console.debug(0);
 	removeProperties(thisTarget, [
 		"__dirname",

@@ -19,6 +19,9 @@ const requestDenoEnv = function (leaf) {
 	return denoEnvApi;
 };
 
+export function getAllowNonWeb(leaf) {
+	return requestDenoEnv(leaf)?.get("VERGILIUS_ALLOW_NON_WEB")?.length > 0 ?? false;
+};
 export function getAllowOldWeb(leaf) {
 	return requestDenoEnv(leaf)?.get("VERGILIUS_ALLOW_OLD_WEB")?.length > 0 ?? false;
 };
