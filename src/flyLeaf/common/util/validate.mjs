@@ -19,6 +19,7 @@ export function splitArgs(arg0, arg1, arg2, source = "test") {
 	// Name: arg > entry.name > func.name; entry.name cannot co-exist with other ones
 	// Subject: arg > entry.fn; entry.fn cannot co-exist with other ones
 	let name, entry, subject;
+	//console.debug(typeof arg0, arg0);
 	switch (typeof arg0) {
 		case "string": {
 			if (arg0.length < 1) {

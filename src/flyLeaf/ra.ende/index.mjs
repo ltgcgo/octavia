@@ -13,9 +13,11 @@ import * as BaseValidatorOverlay from "../common/method/validate.mjs"; // Move t
 export * from "./export.mjs";
 
 import * as leafGlobalBase from "./export.mjs";
-let defaultExports = _leaf_yield_(leafGlobalBase, leafGlobalBase._leaf_overlay_, false, [
+let defaultExports = _leaf_yield_(leafGlobalBase, {}, false, [
+	"mainModule",
 	"_leaf_overlay_"
 ]);
+defaultExports = _leaf_apply_(defaultExports, leafGlobalBase._leaf_overlay_);
 if (Symbol.toStringTag) {
 	defaultExports[Symbol.toStringTag] = "Leaf";
 };

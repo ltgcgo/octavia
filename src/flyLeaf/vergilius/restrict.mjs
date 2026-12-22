@@ -15,6 +15,9 @@ import {
 } from "./config.mjs";
 
 import {
+	StackLineMatcher as lineLocationMatcher
+} from "../common/class/matchers.mjs";
+import {
 	_leaf_copyTo_
 } from "../common/util/overlay.mjs";
 
@@ -29,7 +32,6 @@ const hasStackTraceLimit = Error.stackTraceLimit;
 const oldCaptureStackTrace = Error.captureStackTrace;
 const oldPrepareStackTrace = Error.prepareStackTrace;
 const useNuclear = false; // Nuclear option.
-const lineLocationMatcher = /^\s+at(\s(?<async>async))?(\s(?<new>new))?\s((?<method>[\w\d/\\_.<>]+)\s)?(\[(?<alias>[\w\d _.@$#]+)\]\s)?\(?((?<location>(\w+:)?[ _\-+.,/\\@$#~%?&=;!\[\]\w\d]+):\d+:\d+|\<[\w\d]+\>)\)?$/gm;
 const internalPathTester = /^(internal|node):[ _\-+.,/\\@$#~%?&=;!\w\d]*$/m;
 const scriptInternalSourceTester = /\/\/(?<prefix>[#@]\s*)sourceURL=(?<url>(:|[ _\-+.,/\\@$#~%?&=;!\[\]\w\d])*)(?<suffix>[ \t]*)$/gm;
 const externalPathPostponed = /^(node:(async_hooks|buffer|vm|internal\/(abort_controller|blob|console\/constructor|event_target|modules\/esm\/(module_job|loader)|perf\/observe|process\/task_queues|timers|url|util\/inspect|webstreams\/(readablestream|transformstream|util|writablestream))))$|^node:internal\/per_context\//m;

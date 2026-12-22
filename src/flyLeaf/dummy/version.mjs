@@ -1,3 +1,7 @@
+// 2023 © Lightingale Community, WingBlade Author(s)
+// 2026-2026 © Lightingale Community
+// Licensed under GNU LGPL v3.0+ license.
+
 "use strict";
 
 /** @import {} from "../loader/index.d.mts" */
@@ -19,7 +23,7 @@
 	console.debug(`import.meta.main: ${typeof import.meta?.main === "boolean" ? (import.meta.main ? "Supported" : "Incorrectly supported"): "Not supported"}`);
 	console.debug(`Parent process ID: ${Deno?.pid ?? "Not supplied"}`);
 	console.debug(`Process ID: ${Deno?.ppid ?? "Not supplied"}`);
-	console.debug(`Has colour: ${typeof Deno?.noColor === "boolean" ? (Deno.noColor ? "No" : "Yes") : "Not supplied"}`);
+	console.debug(`Use colour: ${typeof Deno?.noColor === "boolean" ? (Deno.noColor ? "No" : "Yes") : "Not supplied"}`);
 	console.debug(`Arguments: ${Deno?.args?.length > 0 ? "\"" + Deno?.args?.join("\" \"") + "\"" : "Not supplied"}`);
 	console.debug(`Script location: ${Deno?.mainModule ?? "Not supplied"}`);
 	Deno?.unrefTimer && Deno.unrefTimer(setTimeout(() => {

@@ -80,7 +80,12 @@ export function _leaf_apply_(ingest, overlays = {}, overwrite = false, ignore = 
 		const oldValue = ingest[overlayKey];
 		//console.debug(`Applied: ${overlayKey}`);
 		if (overwrite || (!Object.hasOwn(ingest, overlayKey) && oldValue == null)) {
-			Object.defineProperty(ingest, overlayKey, overlay);
+			try {
+				delete ingest[overlayKey];
+				Object.defineProperty(ingest, overlayKey, overlay);
+			} catch (err) {
+				console.error(err);
+			};
 		};
 	};
 	return ingest;

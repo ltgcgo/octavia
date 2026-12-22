@@ -49,8 +49,7 @@ export const statusFail = `${colour.fail}FAILED${colour.clear}`;
 export const statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
 
 // Banners.
-export const bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}
-`;
+export const bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
 export const bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
 ${colour.pad} Compat | Fly Leaf <leafVersion>${colour.clear}
 ${colour.pad}    API | Deno <denoVersion>${colour.clear}
@@ -76,6 +75,70 @@ export const entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <err
 
 // Footers.
 export const footerCheck = `
-<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored
+<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}
 `;
 export const footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
+
+// Prepare.
+const normaliseDuration = (time = 0) => {
+	if (time > 0) {
+		const timeFactor = Math.floor(Math.log10(time) / 3);
+		let timeScale = 0.001, timeUnit = "s";
+		if (timeFactor < -1) {
+			timeScale = 1000000;
+			timeUnit = "ns";
+		} else if (timeFactor < 0) {
+			timeScale = 1000;
+			timeUnit = "µs";
+		} else if (timeFactor < 1) {
+			timeScale = 1;
+			timeUnit = "ms";
+		};
+		let scaledTime = Math.round(time * timeScale * 1000);
+		let scaledText = `${Math.floor(scaledTime / 1000)}`;
+		let scaledFraction = scaledTime % 1000;
+		if (scaledFraction > 0) {
+			scaledText += "." + `${scaledFraction}`.padStart(3, "0");
+		};
+		return `${scaledText}${timeUnit}`;
+	} else {
+		return "0ms";
+	};
+};
+
+// Synthesise.
+export function showCheckStart(name) {
+	console.info(entryCheckStart
+		.replace("<name>", name)
+	);
+};
+export function showCheckRetry(name, attemptNo, errUnion) {
+	console.info(entryCheckStop
+		.replace("<name>", name)
+		.replace("<status>",
+			statusRetry.replace("<attemptNo>", attemptNo)
+		).replace("<duration>", typeof errUnion === "object" ? `Uncaught ${errUnion.name}: ${errUnion.message}` : `Uncaught ${JSON.stringify(errUnion) ?? errUnion?.toString() ?? "<nullish>"}`)
+	);
+};
+export function showCheckStop(name, status, duration) {
+	console.info(entryCheckStop
+		.replace("<name>", name)
+		.replace("<status>", [statusOk, statusIgnore, statusFail][status])
+		.replace("<duration>", normaliseDuration(duration))
+	);
+};
+export function showCheckErrorDesc(err) {
+	console.info(entryCheckErrorDesc
+		.replace("<error>", typeof err === "object" ? (typeof err.text === "string" ? err.text : `${err.name ?? "<empty name>"}: ${err.message ?? "<empty message>"}`) : JSON.stringify(err) ?? err?.toString() ?? "<nullish>")
+	);
+};
+export function showCheckFooter(duration, passCount, failCount, flopCount, skipCount) {
+	console.info(footerCheck
+		.replace("<status>", failCount > 0 ? statusFail : statusOk)
+		.replace("<countPass>", passCount)
+		.replace("<countFail>", failCount)
+		.replace("<countFlop>", flopCount)
+		.replace("<countSkip>", skipCount)
+		.replace("<duration>", normaliseDuration(duration))
+	);
+};

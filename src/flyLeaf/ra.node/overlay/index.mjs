@@ -4,6 +4,9 @@
 
 "use strict";
 
+import { mainModule as trueMainModule } from "../env/index.mjs";
+import { actualMain as overriddenMainModule } from "../../common/util/bellAid.mjs";
+
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeProcess = await importNodeModule("node:process")
 
@@ -19,5 +22,17 @@ export const exitCode = {
 	"set": (exitCode) => {
 		NodeProcess.exitCode = exitCode;
 		cachedExitCode = exitCode;
+	}
+};
+
+/** @type {PropertyDescriptor} */
+export const mainModule = {
+	"enumerable": true,
+	"configurable": false,
+	"get": () => {
+		return overriddenMainModule ?? trueMainModule;
+	},
+	/** @param {number} exitCode */
+	"set": (_) => {
 	}
 };

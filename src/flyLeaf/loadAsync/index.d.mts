@@ -5,6 +5,8 @@
 import LeafGlobal from "../leaf.async/index.d.mts";
 import type * as LeafTypes from "../leaf.full/index.d.mts";
 
+export default LeafGlobal;
+
 declare global {
 	/** Only use it as a namespace, do not import this directly as this does not exist.
 	*

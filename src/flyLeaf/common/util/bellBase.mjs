@@ -11,12 +11,15 @@ import { runBellValidator } from "../constant/validate.mjs";
 export let isBellActive = false
 
 // All hooks below are solely used by Belladonna-compatible helpers.
+
 /** Signal to Fly Leaf internals about the presence of a helper. */
 export function _bell_setState_(isActive = true) {
 	isBellActive = isActive;
 };
 
 /** Signal to Fly Leaf internals about finishing waiting for all top level awaits and evaluation of the module graph. */
-export async function _bell_life_tlaEnd_() {
-	await runBellValidator();
+export async function _bell_life_tlaEnd_(context = {
+	"invokeScript": null
+}) {
+	await runBellValidator(context?.invokeScript);
 };

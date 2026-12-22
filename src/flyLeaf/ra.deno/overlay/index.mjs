@@ -4,6 +4,9 @@
 
 "use strict";
 
+import { mainModule as trueMainModule } from "../env/index.mjs";
+import { actualMain as overriddenMainModule } from "../../common/util/bellAid.mjs";
+
 /** @type {PropertyDescriptor} */
 export const exitCode = {
 	"enumerable": true,
@@ -14,5 +17,17 @@ export const exitCode = {
 	/** @param {number} exitCode */
 	"set": (exitCode) => {
 		Deno.exitCode = exitCode;
+	}
+};
+
+/** @type {PropertyDescriptor} */
+export const mainModule = {
+	"enumerable": true,
+	"configurable": false,
+	"get": () => {
+		return overriddenMainModule ?? trueMainModule;
+	},
+	/** @param {number} exitCode */
+	"set": (_) => {
 	}
 };

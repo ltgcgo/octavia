@@ -5,5 +5,6 @@
 "use strict";
 
 export {
-	exitCode
+	exitCode,
+	mainModule
 } from "../../ra.deno/overlay/index.mjs";

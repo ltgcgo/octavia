@@ -5,5 +5,6 @@
 "use strict";
 
 export {
-	exitCode
+	exitCode,
+	mainModule
 } from "../../ra.node/overlay/index.mjs";
