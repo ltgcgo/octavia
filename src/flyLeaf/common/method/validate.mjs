@@ -11,9 +11,9 @@ import { ValidatorInternals } from "../constant/validate.mjs";
 
 const debugMode = true;
 
-export function bench(...args) {
+/*export function bench(...args) {
 	ValidatorInternals.benchExternal(args);
-};
+};*/
 
 export function test(...args) {
 	ValidatorInternals.testExternal(args);

@@ -27,12 +27,19 @@ if (Symbol.toStringTag) {
 defaultExports = _leaf_apply_(defaultExports, bellOverlays);
 defaultExports = _leaf_copyTo_(defaultExports, BaseValidatorOverlay);
 
-if (!parseFloat(defaultExports.env.get("LEAF_BASIC_VALIDATOR"))) {
+const useNativeValidator = parseFloat(defaultExports.env.get("LEAF_NATIVE_VALIDATOR")) > 0;
+console.info(useNativeValidator);
+if (useNativeValidator) {
 	try {
 		const {test, bench} = await import("./validate/index.mjs");
 		if (test) defaultExports.test = test;
 		if (bench) defaultExports.bench = bench;
-	} catch (err) {};
+		if (!test && !bench) {
+			console.error("Native validators are not available.");
+		};
+	} catch (err) {
+		console.error("Native validators are not available. The global fallback validator will be used instead.");
+	};
 };
 
 const finalExports = defaultExports;

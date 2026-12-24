@@ -185,7 +185,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
   - Unsupported `deno.json` fields include `dependencies`, `nodeModulesDir` and `preferPackageJson`. `package.json` is ignored entirely.
   - Supported target schemes include file paths, HTTPS imports and `jsr:`.
   - Sources and targets beginning with `node:` and `npm:` are explicitly not supported.
-- Testing and benchmarking: Whenever an environment lacks native validator and benchmark runners, Fly Leaf will supply its own fallback version. Setting `LEAF_BASIC_VALIDATOR` to `1` forces such fallbacks regardless of runtime availability.
+- Testing and benchmarking: Fly Leaf supplies its own fallback validators on all runtimes. Setting `LEAF_NATIVE_VALIDATOR` to `1` causes Fly Leaf to prefer runtime-native implementations over the global fallback, which ironically may not be as feature rich as the fallback.
 - Tracing: For certain operations and APIs, Fly Leaf (or Vergilius) offers traces printed in the standard output. Setting `VERGILIUS_PRINT_TRACE` to `0` or leaving it unset to disable it, or to `1` (`light`), `2` (`medium`), `3` (`deep`) and `4` (`insane`) to enable various levels of verbosity.
 
 #### Deno deprecated

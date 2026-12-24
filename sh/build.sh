@@ -21,7 +21,7 @@ if [ -d "./css" ]; then
 	ls -1 css | while IFS= read -r dir ; do
 		if [ -f "css/${dir}/index.css" ] ; then
 			echo "Building CSS target \"${dir}\"..."
-			shx skin $dir --minify $1 > /dev/null
+			shx skin $dir --minify $1 > /dev/null < /dev/null
 		fi
 	done
 #else
@@ -32,7 +32,7 @@ if [ -d "./web" ]; then
 	ls -1 web | while IFS= read -r dir ; do
 		if [ -f "web/${dir}/index.htm" ] ; then
 			echo "Building HTML target \"${dir}\"..."
-			shx page $dir > /dev/null
+			shx page $dir > /dev/null < /dev/null
 		fi
 	done
 #else

@@ -241,7 +241,10 @@ const scheduleJob = function (isHook, name, subject, entry, context) {
 	})*/;
 };
 
-export const runBellValidator = async (path) => {
+export const runBellValidator = async (context) => {
+	if (registered.length < 1) return;
+	const path = context?.invokeScript ?? "<not provided>";
+	const reporter = context?.testReporter ?? "pretty";
 	populatePathReplace();
 	switch (validateType) {
 		case 1: {
@@ -250,6 +253,10 @@ export const runBellValidator = async (path) => {
 		};
 		case 2: {
 			// Checks.
+			if (messages.isInvalidCheckFormat(reporter)) {
+				messages.showCheckErrorDesc(new ValidatorInternalText(`invalid value '${reporter}' for '--reporter': possible values: ${messages.textCheckFormats}`));
+				return;
+			};
 			console.info(messages.bannerCheck
 				.replace("<countTest>", registered.length)
 				.replace("<nounTest>", messages.nounTest[+ (registered.length >= 2)])
@@ -336,7 +343,7 @@ export const runBellValidator = async (path) => {
 				};
 				messages.showCheckFooter(
 					entireDuration,
-					registered.length - errors.length - flakies.length - ignored.length,
+					registered.length - errors.length - ignored.length,
 					errors.length, flakies.length, ignored.length
 				);
 				console.error(messages.footerCheckFail);

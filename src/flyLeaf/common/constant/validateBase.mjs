@@ -19,6 +19,8 @@ export let validationStatus = 0;
 export function validatorState(e) {
 	validationStatus = e;
 };
+const checkFormats = new Set("pretty,dot,tap".split(",")); // JUnit will not be supported until an XML roundtripper is available.
+export const textCheckFormats = [... checkFormats].join(", ");
 
 const colour = {
 	"clear": "",
@@ -107,6 +109,21 @@ const normaliseDuration = (time = 0) => {
 };
 
 // Synthesise.
+/** @param {string} format  */
+export function isInvalidCheckFormat(format) {
+	switch (format) {
+		case null:
+		case undefined:
+		case "":
+		case "pretty": {
+			return false;
+			break;
+		};
+		default: {
+			return true;
+		};
+	};
+};
 export function showCheckStart(name) {
 	console.info(entryCheckStart
 		.replace("<name>", name)

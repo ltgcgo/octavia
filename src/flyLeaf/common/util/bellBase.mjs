@@ -19,7 +19,8 @@ export function _bell_setState_(isActive = true) {
 
 /** Signal to Fly Leaf internals about finishing waiting for all top level awaits and evaluation of the module graph. */
 export async function _bell_life_tlaEnd_(context = {
-	"invokeScript": null
+	"invokeScript": null,
+	"testReporter": null
 }) {
-	await runBellValidator(context?.invokeScript);
+	await runBellValidator(context);
 };

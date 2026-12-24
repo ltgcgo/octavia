@@ -27,6 +27,7 @@ await (async function main() {
 	LeafInstance._bell_setState_(true);
 	await import(pathUrlObject.pathname);
 	await LeafInstance._bell_life_tlaEnd_({
-		"invokeScript": LeafInstance.args[0]
+		"invokeScript": LeafInstance.args[0],
+		"testReporter": LeafInstance.env.get("BELL_FORMAT_VALIDATOR")
 	});
 })();

@@ -7,7 +7,7 @@
 import * as BellAidedHooks from "./bellAid.mjs";
 import * as BellBasicHooks from "./bellBase.mjs";
 
-const debugMode = true; // Also dictates if the overlay will be visible to the final global object.
+const debugMode = false; // Also dictates if the overlay will be visible to the final global object.
 
 /** @type {PropertyDescriptorMap} */
 const overlays = {};

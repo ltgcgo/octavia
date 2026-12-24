@@ -67,11 +67,11 @@ jobs:
         run: "printf \"{\\\"hash\\\":\\\"$(git log -n 1 --format='%H' | tr '[:lower:]' '[:upper:]' | basenc --base16 -d | basenc --base64url -w 0)\\\",\\\"time\\\":$(git log -n 1 --format='%at')000}\" > ./ghp/latest.json; cat ./ghp/latest.json"
       - name: Generate data for Octavia
         run: "./shx generate"
-      - name: Build Octavia files
+      - name: Build standalone files
         run: "./shx build"
-      - name: Build certain split Octavia files
+      - name: Build split-bundled files
         run: "./shx liveBulk"
-      - name: Build Windows XP-compatible Octavia files
+      - name: Build Windows XP-compatible files
         run: "./shx babel"
       - name: Generate simple sitemap
         run: "./shx sitemap"
