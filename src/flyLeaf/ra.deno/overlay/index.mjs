@@ -23,7 +23,7 @@ export const exitCode = {
 /** @type {PropertyDescriptor} */
 export const mainModule = {
 	"enumerable": true,
-	"configurable": false,
+	"configurable": true,
 	"get": () => {
 		return overriddenMainModule ?? trueMainModule;
 	},

@@ -318,6 +318,13 @@ export const runBellValidator = async (context) => {
 				messages.showCheckStop(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
 				entireDuration += currentContext[KeyDuration];
 			};
+			for (const e of hookAllAfter) {
+				try {
+					await e.apply(null);
+				} catch (err) {
+					// What to put in this hook?
+				};
+			};
 			if (errors.length > 0) {
 				console.info(messages.titleError);
 				for (let i = 0; i < errors.length; i ++) {
@@ -348,13 +355,12 @@ export const runBellValidator = async (context) => {
 				);
 				console.error(messages.footerCheckFail);
 				Deno.exitCode = 1;
-			};
-			for (const e of hookAllAfter) {
-				try {
-					await e.apply(null);
-				} catch (err) {
-					// What to put in this hook?
-				};
+			} else {
+				messages.showCheckFooter(
+					entireDuration,
+					registered.length - ignored.length,
+					0, flakies.length, ignored.length
+				);
 			};
 			break;
 		};

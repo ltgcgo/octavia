@@ -6,10 +6,11 @@
 
 "use strict";
 
+import { SymbolMixedAsyncParadigmResult } from "../common/constant/system.mjs";
+import { LeafSettings } from "../common/class/settings.mjs";
 import { _leaf_apply_, _leaf_copyTo_, _leaf_yield_ } from "../common/util/overlay.mjs";
 import { overlays as bellOverlays } from "../common/util/bellHook.mjs"; // Move this to dedicated ones.
 import * as BaseValidatorOverlay from "../common/method/validate.mjs"; // Move this to dedicated ones.
-import { LeafSettings } from "../common/class/settings.mjs";
 
 export * from "./export.mjs";
 
@@ -22,7 +23,8 @@ defaultExports = _leaf_apply_(defaultExports, leafGlobalBase._leaf_overlay_);
 if (Symbol.toStringTag) {
 	defaultExports[Symbol.toStringTag] = "Leaf";
 };
-const settings = new LeafSettings(defaultExports.env);
+const settings = new LeafSettings(defaultExports.env, defaultExports.permissions);
+await settings[SymbolMixedAsyncParadigmResult];
 defaultExports.settings = settings;
 
 // Place the actual validation implementations below, including native ones.

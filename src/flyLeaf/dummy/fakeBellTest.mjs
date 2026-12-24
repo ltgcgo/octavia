@@ -21,9 +21,10 @@ await (async function main() {
 	} else {
 		pathUrlObject = new URL(LeafInstance.args[0].replaceAll("/", "\\"));
 	};
-	LeafInstance._bell_setActive_(LeafInstance);
+	LeafInstance._bell_setActive_(LeafInstance, self.Deno ?? self.Leaf ?? LeafInstance);
 	//console.debug(LeafInstance.mainModule);
 	LeafInstance._bell_setMainUrl_(`file://${pathUrlObject.pathname}`);
+	//console.debug(pathUrlObject.pathname);
 	//console.debug(LeafInstance.mainModule);
 	LeafInstance._bell_setState_(true);
 	await import(pathUrlObject.pathname);
