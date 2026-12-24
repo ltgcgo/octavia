@@ -280,7 +280,7 @@ declare interface DenoBuildInfo {
 	env?: string;
 }
 /** The Deno build information object extended by Fly Leaf. */
-declare interface LeafBuildInfo extends DenoBuildInfo {
+export interface LeafBuildInfo extends DenoBuildInfo {
 	/** The processor architecture of the current machine in LTGC format. */
 	archNormal?: LeafArchLTGC;
 }
@@ -290,9 +290,9 @@ export type BuildInfo = LeafBuildInfo;
 export const build: LeafBuildInfo;
 
 /** A snapshot of the environment variables. */
-declare interface LeafEnvSnapshot extends Record<string, string> {}
+export interface LeafEnvSnapshot extends Record<string, string> {}
 /** Environment variables. */
-declare interface LeafEnv {
+export interface LeafEnv {
 	/** Remove an environment variable.
 	*
 	* While Deno permits non-strings, Fly Leaf enforces string type checks. */
@@ -315,7 +315,7 @@ declare interface LeafEnv {
 export type Env = LeafEnv;
 
 /** Memory usage summary snapshot. */
-declare interface LeafMemoryUsage {
+export interface LeafMemoryUsage {
 	/** Memory in bytes used to store JS objects by the running instance. */
 	external: number;
 	/** Total heap size of the running instance in bytes. */
@@ -327,8 +327,34 @@ declare interface LeafMemoryUsage {
 }
 export type MemoryUsage = LeafMemoryUsage;
 
+/** Additional Fly Leaf settings. */
+export interface LeafSettings {
+	/** The property is not determined. */
+	PROP_UNSET: 0;
+	/** The property is false. */
+	PROP_FALSE: -1;
+	/** The property is true. */
+	PROP_TRUE: 1;
+	/** Belladonna is completely absent. */
+	BELL_ABSENT: 0;
+	/** Belladonna is signalled but not activated. */
+	BELL_SIGNAL: 1;
+	/** Belladonna is activated. */
+	BELL_ACTIVE: 2;
+	/** Activation state of Belladonna. */
+	readonly belladonna: 0|1|2;
+	/** If the global debug mode is enabled.
+	*
+	* Set the `GLOBAL_DEBUG` environment variable to positive numbers to turn this to true. */
+	readonly globalDebug: boolean;
+	/** If native validators are preferred.
+	*
+	* Set the `LEAF_NATIVE_VALIDATOR` environment variable to positive numbers to turn this to `1`, to non-positive numbers or invalid inputs to turn this to `-1`, and leave it unset to turn this to `0`. */
+	readonly useNativeValidator: -1|0|1;
+}
+
 /** System memory statistics summary snapshot. */
-declare interface LeafSystemMemoryInfo {
+export interface LeafSystemMemoryInfo {
 	/** An estimation in bytes of how much RAM capacity is available for new processes without swapping. Unlike `cached` or `free`, this field also considers page cache, and the fact that not all reclaimable RAM will be reclaimed. Corresponds to `MemAvailable` in `/proc/meminfo`, and `process.freemem` in Node.js.
 	*
 	* This field may not always be populated due to OS differences. Like on the real Deno, this is always `0` on Windows. */
@@ -357,7 +383,7 @@ declare interface LeafSystemMemoryInfo {
 export type SystemMemoryInfo = LeafSystemMemoryInfo;
 
 /** Valid system signals. Windows does not support signals, as such only a subset of the emulated signals will be available. */
-declare type LeafSystemSignal = "SIGABRT"|"SIGALRM"|"SIGBREAK"|"SIGBUS"|"SIGCHLD"|"SIGCONT"|"SIGEMT"|"SIGFPE"|"SIGHUP"|"SIGILL"|"SIGINFO"|"SIGINT"|"SIGIO"|"SIGKILL"|"SIGPIPE"|"SIGPOLL"|"SIGPROF"|"SIGPWR"|"SIGQUIT"|"SIGSEGV"|"SIGSTKFLT"|"SIGSTOP"|"SIGSYS"|"SIGTERM"|"SIGTRAP"|"SIGTSTP"|"SIGTTIN"|"SIGTTOU"|"SIGUNUSED"|"SIGURG"|"SIGUSR1"|"SIGUSR2"|"SIGVTALRM"|"SIGWINCH"|"SIGXCPU"|"SIGXFSZ";
+export type LeafSystemSignal = "SIGABRT"|"SIGALRM"|"SIGBREAK"|"SIGBUS"|"SIGCHLD"|"SIGCONT"|"SIGEMT"|"SIGFPE"|"SIGHUP"|"SIGILL"|"SIGINFO"|"SIGINT"|"SIGIO"|"SIGKILL"|"SIGPIPE"|"SIGPOLL"|"SIGPROF"|"SIGPWR"|"SIGQUIT"|"SIGSEGV"|"SIGSTKFLT"|"SIGSTOP"|"SIGSYS"|"SIGTERM"|"SIGTRAP"|"SIGTSTP"|"SIGTTIN"|"SIGTTOU"|"SIGUNUSED"|"SIGURG"|"SIGUSR1"|"SIGUSR2"|"SIGVTALRM"|"SIGWINCH"|"SIGXCPU"|"SIGXFSZ";
 export type Signal = LeafSystemSignal;
 
 /** Register the system signal receiver with the given one. Certain OSes only implement a subset of these signals, and certain OSes like Windows rely on emulation.
@@ -406,6 +432,8 @@ export const ppid: number;
 export function refTimer(scheduleId: number): void;
 /** Unregister the system signal receiver with the given one. Certain OSes only implement a subset of these signals, and certain OSes like Windows rely on emulation. */
 export function removeSignalListener(signal: LeafSystemSignal, receiver: () => void): void;
+/** Additional Fly Leaf settings. Only exists in default exports and globals. Doesn't exist on Deno-derivatives without Fly Leaf. */
+export const settings: LeafSettings;
 /** Summarise a snapshot of the memory usage statistics of the OS. */
 export function systemMemoryInfo(): LeafSystemMemoryInfo;
 /** Get the user ID of the current running executable. Certain OSes like Windows return `null` instead. */

@@ -9,6 +9,7 @@
 import { _leaf_apply_, _leaf_copyTo_, _leaf_yield_ } from "../common/util/overlay.mjs";
 import { overlays as bellOverlays } from "../common/util/bellHook.mjs"; // Move this to dedicated ones.
 import * as BaseValidatorOverlay from "../common/method/validate.mjs"; // Move this to dedicated ones.
+import { LeafSettings } from "../common/class/settings.mjs";
 
 export * from "./export.mjs";
 
@@ -21,24 +22,33 @@ defaultExports = _leaf_apply_(defaultExports, leafGlobalBase._leaf_overlay_);
 if (Symbol.toStringTag) {
 	defaultExports[Symbol.toStringTag] = "Leaf";
 };
+const settings = new LeafSettings(defaultExports.env);
+defaultExports.settings = settings;
 
 // Place the actual validation implementations below, including native ones.
 // The implementation below forces the fallback to activate.
 defaultExports = _leaf_apply_(defaultExports, bellOverlays);
 defaultExports = _leaf_copyTo_(defaultExports, BaseValidatorOverlay);
 
-const useNativeValidator = parseFloat(defaultExports.env.get("LEAF_NATIVE_VALIDATOR")) > 0;
-console.info(useNativeValidator);
-if (useNativeValidator) {
+//console.info(defaultExports.settings);
+if (settings.useNativeValidator >= 0) {
+	if (settings.globalDebug && settings.useNativeValidator < 1) {
+		console.debug("Bell not yet found, used native.");
+	};
 	try {
 		const {test, bench} = await import("./validate/index.mjs");
-		if (test) defaultExports.test = test;
-		if (bench) defaultExports.bench = bench;
-		if (!test && !bench) {
-			console.error("Native validators are not available.");
+		if (test) {
+			defaultExports.test = test;
+		} else if (settings.globalDebug) {
+			console.error("Native checks are not available. The global fallback check will be used instead.")
+		};
+		if (bench) {
+			defaultExports.bench = bench;
+		} else if (settings.globalDebug) {
+			console.error("Native benchmarks are not available. The global fallback benchmark will be used instead.")
 		};
 	} catch (err) {
-		console.error("Native validators are not available. The global fallback validator will be used instead.");
+		settings.globalDebug && console.error("None of the native validators is available. The global fallback validators will be used instead.");
 	};
 };
 

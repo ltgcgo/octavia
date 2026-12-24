@@ -12,6 +12,7 @@ const debugMode = false; // Also dictates if the overlay will be visible to the 
 /** @type {PropertyDescriptorMap} */
 const overlays = {};
 for (const e of [
+	"_bell_setActive_",
 	"_bell_setMainUrl_"
 ]) {
 	if (!(e in BellAidedHooks)) continue;
