@@ -314,6 +314,23 @@ export interface LeafEnv {
 }
 export type Env = LeafEnv;
 
+declare type LeafImportMapBase = Record<string, string?>;
+/** Web-compliant [import maps](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap) objects. Keys are specifiers, and specifiers ending in forward slashes get all children remapped to it without inferring file extensions, otherwise the remaps are exact.
+*
+* Pre-processing is employed to support certain features only native to Deno-derivatives, populating a temporary `bellMaps.json` file as well as the `~/.cache/belladonna` folder. For runtimes supporting import maps natively or via aid, both HTTP and JSR imports are supported _only_ if specified in the import maps. */
+export interface LeafImportMap {
+	/** Global remapping. Keys are specifiers, and values are paths, file URLs, HTTP URLs or JSR specifiers. */
+	imports?: LeafImportMapBase;
+	/** Import map [resource integrity](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap#integrity_metadata_map). Only certain runtimes respect this field. */
+	integrity?: Record<string, string>;
+	/** Scoped remapping. Keys are paths or path prefixes, and values are the actual remappings scoped under the path, in the same format as `imports`. */
+	scopes?: Record<string, LeafImportMapBase>;
+	/** The actual source of the pre-processed import map. Could be any of the following in the decending order if the import map path is not supplied.
+	* - `ende.json`
+	* - `deno.json` */
+	source?: string;
+}
+
 /** Memory usage summary snapshot. */
 export interface LeafMemoryUsage {
 	/** Memory in bytes used to store JS objects by the running instance. */

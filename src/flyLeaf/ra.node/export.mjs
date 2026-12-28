@@ -19,3 +19,4 @@ export * from "./fs/index.mjs";
 export * from "./process/index.mjs";
 
 export * as _leaf_overlay_ from "./overlay/index.mjs";
+export { overlays as _bell_overlay_ } from "../rt.node/bell/index.mjs";

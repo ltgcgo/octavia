@@ -21,11 +21,13 @@ await (async function main() {
 	} else {
 		pathUrlObject = new URL(LeafInstance.args[0].replaceAll("/", "\\"));
 	};
+	console.info(LeafInstance);
 	LeafInstance._bell_setActive_(LeafInstance, self.Deno ?? self.Leaf ?? LeafInstance);
 	//console.debug(LeafInstance.mainModule);
 	LeafInstance._bell_setMainUrl_(`file://${pathUrlObject.pathname}`);
 	//console.debug(pathUrlObject.pathname);
 	//console.debug(LeafInstance.mainModule);
+	LeafInstance._bell_applyImportMap_?.({});
 	LeafInstance._bell_setState_(true);
 	await import(pathUrlObject.pathname);
 	await LeafInstance._bell_life_tlaEnd_({

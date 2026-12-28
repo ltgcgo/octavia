@@ -250,7 +250,8 @@ let VoiceBank = class {
 					args[0] = 57;
 					args[2] = 128;
 				};
-				if (msb === 120 && prg === 0) {
+				if (msb === 120) {
+					args[1] = 0;
 					args[2] = 128;
 				};
 			};

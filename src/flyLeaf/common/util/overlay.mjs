@@ -123,3 +123,28 @@ export function _leaf_yield_(ingest, overlays = {}, overwrite = false, ignore = 
 	_leaf_apply_(newObject, overlays, overwrite, ignore);
 	return newObject;
 };
+
+/** @param {PropertyDescriptorMap} overlays
+* @param {Record<string, unknown>} source
+* @param {string[]} [includes]
+* @param {PropertyDescriptor} [options] */
+export function _leaf_wrapValue_(overlays, source, includes, options) {
+	if (typeof overlays !== "object") {
+		throw(TypeError("Target overlay must be an object."));
+	};
+	if (typeof source !== "object") {
+		throw(TypeError("Target overlay must be an object."));
+	};
+	if (typeof includes?.length !== "number") {
+		includes = Object.keys(source);
+	};
+	for (const key of includes) {
+		if (!(key in source)) continue;
+		overlays[key] = {
+			"configurable": options?.configurable ?? false,
+			"enumerable": options?.enumerable ?? false,
+			"writable": options?.writable ?? false,
+			"value": source[key]
+		};
+	};
+};

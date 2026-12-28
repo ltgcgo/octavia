@@ -17,7 +17,8 @@ export * from "./export.mjs";
 import * as leafGlobalBase from "./export.mjs";
 let defaultExports = _leaf_yield_(leafGlobalBase, {}, false, [
 	"mainModule",
-	"_leaf_overlay_"
+	"_leaf_overlay_",
+	"_bell_overlay_"
 ]);
 defaultExports = _leaf_apply_(defaultExports, leafGlobalBase._leaf_overlay_);
 if (Symbol.toStringTag) {
@@ -31,6 +32,10 @@ defaultExports.settings = settings;
 // The implementation below forces the fallback to activate.
 defaultExports = _leaf_apply_(defaultExports, bellOverlays);
 defaultExports = _leaf_copyTo_(defaultExports, BaseValidatorOverlay);
+
+if (leafGlobalBase._bell_overlay_) {
+	defaultExports = _leaf_apply_(defaultExports, leafGlobalBase._bell_overlay_);
+};
 
 //console.info(defaultExports.settings);
 if (settings.useNativeValidator >= 0) {

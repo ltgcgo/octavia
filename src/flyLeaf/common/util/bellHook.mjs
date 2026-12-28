@@ -4,6 +4,7 @@
 
 "use strict";
 
+import { _leaf_wrapValue_ } from "./overlay.mjs";
 import * as BellAidedHooks from "./bellAid.mjs";
 import * as BellBasicHooks from "./bellBase.mjs";
 
@@ -11,30 +12,18 @@ const debugMode = false; // Also dictates if the overlay will be visible to the 
 
 /** @type {PropertyDescriptorMap} */
 const overlays = {};
-for (const e of [
+_leaf_wrapValue_(overlays, BellAidedHooks, [
 	"_bell_setActive_",
 	"_bell_setMainUrl_"
-]) {
-	if (!(e in BellAidedHooks)) continue;
-	overlays[e] = {
-		"enumerable": debugMode,
-		"configurable": false,
-		"writable": false,
-		"value": BellAidedHooks[e]
-	};
-};
-for (const e of [
+], {
+	"enumerable": debugMode
+});
+_leaf_wrapValue_(overlays, BellBasicHooks, [
 	"_bell_setState_",
 	"_bell_life_tlaEnd_"
-]) {
-	if (!(e in BellBasicHooks)) continue;
-	overlays[e] = {
-		"enumerable": debugMode,
-		"configurable": false,
-		"writable": false,
-		"value": BellBasicHooks[e]
-	};
-};
+], {
+	"enumerable": debugMode
+});
 
 export {
 	overlays
