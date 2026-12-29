@@ -232,7 +232,9 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 	} else if (thisTarget.Ant) {
 		debugMode && console.debug(`Vergilius loaded: Ant.`);
 		const gatedProcess = getRestrictedView(NodeProcess, [
-			"cwd" // Child process cwd option crash
+			"cwd", // Child process cwd option crash
+			"env",
+			"nextTick"
 		], "process", false);
 		thisTarget.process = gatedProcess;
 	} else if (thisTarget.Bun) {
@@ -262,6 +264,11 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 				thisTarget.global = getRestrictedView(thisTarget, [
 					"FinalizationRegistry"
 				], "global", false);
+				const gatedProcess = getRestrictedView(NodeProcess, [
+					"env",
+					"nextTick"
+				], "process", false);
+				thisTarget.process = gatedProcess;
 			};
 		};
 	};

@@ -33,8 +33,9 @@ const oldCaptureStackTrace = Error.captureStackTrace;
 const oldPrepareStackTrace = Error.prepareStackTrace;
 const useNuclear = false; // Nuclear option.
 const internalPathTester = /^(internal|node):[ _\-+.,/\\@$#~%?&=;!\w\d]*$/m;
+const npmAllowlist = /\/node_modules\/ws\/lib\/[\w\-_]+\.[cm]?js$/m;
 const scriptInternalSourceTester = /\/\/(?<prefix>[#@]\s*)sourceURL=(?<url>(:|[ _\-+.,/\\@$#~%?&=;!\[\]\w\d])*)(?<suffix>[ \t]*)$/gm;
-const externalPathPostponed = /^(node:(async_hooks|buffer|vm|internal\/(abort_controller|blob|console\/constructor|event_target|modules\/esm\/(module_job|loader)|perf\/observe|process\/task_queues|timers|url|util\/inspect|webstreams\/(readablestream|transformstream|util|writablestream))))$|^node:internal\/per_context\//m;
+const externalPathPostponed = /^(node:(async_hooks|buffer|vm|internal\/(abort_controller|blob|console\/constructor|event_target|modules\/(cjs\/loader|esm\/(module_job|loader|translators)|helpers)|perf\/observe|process\/task_queues|timers|url|util\/inspect|webstreams\/(readablestream|transformstream|util|writablestream))))$|^node:internal\/per_context\//m;
 const externalNamePostponed = /new "(Request|Response)"|"(_FormData\.append|Object\.RequestInit|webidl\.converters\.(BodyInit|ByteString|DOMString|HeadersInit|XMLHttpRequestBodyInit))"|("Object\.toUSVString" as USVString)/m; // Thinking of using whitelists instead...
 const externalPathImmediate = /^(REPL\d+|\[repl\]|(node:(repl|internal\/(modules\/run_main))))/m;
 const externalStrictImmediate = /^(npm):/m; // Why are you using NPM if on Fly Leaf?
@@ -69,6 +70,7 @@ if (globalThis.Buffer) {
 	// Hot loop calls from Node.js (`internal:undici`).
 	blacklistedExact.add(Buffer.alloc);
 	blacklistedExact.add(Buffer.allocUnsafe);
+	blacklistedExact.add(Buffer.allocUnsafeSlow);
 	blacklistedExact.add(Buffer.concat);
 	blacklistedExact.add(Buffer.from);
 	blacklistedExact.add(Buffer.isBuffer);
@@ -186,6 +188,10 @@ const isInternal = function (root) {
 		if (internalPathTester.test(location)) {
 			if (externalNamePostponed.test(signature)) continue;
 			inspectInternal && console.debug(`Verdict (${depth}): spotted, type internal.`);
+			verdict = true;
+			break;
+		};
+		if (npmAllowlist.test(location)) {
 			verdict = true;
 			break;
 		};

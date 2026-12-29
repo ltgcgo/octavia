@@ -7,6 +7,7 @@ import { resolveSpecifier } from "../../common/method/module.mjs";
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 
 const NodeModule = await importNodeModule("node:module");
+const NodeProcess = await importNodeModule("node:process");
 
 /** @type {import("../../leaf.async/index.d.mts").LeafImportMap|undefined} */
 let importMapObj = {};
@@ -27,8 +28,12 @@ await (async () => {
 			const result = resolveSpecifier(importMapObj, specifier);
 			// The rejection mechanism needs to work without Belladonna as well.
 			switch (specifier) {
+				case "node:buffer":
+				case "buffer":
 				case "node:child_process":
 				case "child_process":
+				case "node:crypto":
+				case "crypto":
 				case "node:events":
 				case "events":
 				case "node:fs":
@@ -55,12 +60,16 @@ await (async () => {
 				case "stream":
 				case "node:timers":
 				case "timers":
+				case "node:tls":
+				case "tls":
 				case "node:tty":
 				case "tty":
 				case "node:url":
 				case "url":
 				case "node:util":
-				case "util": {
+				case "util":
+				case "node:zlib":
+				case "zlib": {
 					break;
 				};
 				case "npm:ws":
@@ -72,6 +81,7 @@ await (async () => {
 				};
 				default: {
 					if (
+						!(NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0) &&
 						BannedImports.test(specifier) &&
 						!result
 					) {
