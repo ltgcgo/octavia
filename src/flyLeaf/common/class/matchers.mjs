@@ -4,6 +4,7 @@
 
 "use strict";
 
+export const BannedImports = /^(node|npm):|^[A-Za-z\d]+$/m;
 export const IsDenoRepl = /\$deno\$repl\.mts$/m;
 export const IsAPathQDOS = /^[A-Za-z]:\\/; // Quick-and-Dirty Operating System → DOS (MS-DOS, DR-DOS, FreeDOS...) → OS/2, Windows...
 export const IsPathAbsolute = /^[A-Za-z]:\\|^\//;

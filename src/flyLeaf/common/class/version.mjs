@@ -7,7 +7,7 @@
 export default class LeafVersion {
 	// Native Deno, in the actual Deno order.
 	/** @type {string} */
-	deno = "2.9.9";
+	deno = "2.9.10";
 	/** @type {string} */
 	v8;
 	/** @type {string?} */

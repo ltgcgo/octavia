@@ -12,7 +12,7 @@
 
 This is a best-effort compatibility layer making the global Deno APIs available on multiple runtimes, as well as enforcing a subset of commonly expected web conventions (W3C, WHATWG, WinterTC) onto runtimes that may not conform to such. As the successor of _WingBlade_, even if Deno and all of its successors vanish, this library can make Deno's legacy far outliving originals. _Fly Leaf_ also makes runtime switching trivial, especially when waiting for security exploits to be patched on the primary runtime.
 
-_Fly Leaf_ makes all runtimes report as `Deno 2.9.9`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
+_Fly Leaf_ makes all runtimes report as `Deno 2.9.10`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
@@ -113,24 +113,25 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 21+ |
 | ✕ | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
 
-| Feature set | An | B | De | E | N | P | T |
-| ----------- | -- | - | -- | - | - | - | - |
-| Benchmark   | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| Bundling    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
-| Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Error Types | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Fetch Extra | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
-| FFI         | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| HTTP Server | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| Networking  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| NoSQL KV    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
-| Permission  | -  | - | ✓  | ✓ | - | - | ✕ |
-| Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| WebGPU      | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| Feature set | Am | An | B | De | E | N | P | T |
+| ----------- | -- | -- | - | -- | - | - | - | - |
+| Benchmark   | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Bundling    | ✕  | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Check       | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Environment | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Error Mimic | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error Types | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Fetch Extra | ✕  | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| FFI         | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| File System | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| HTTP Server | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Networking  | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| NoSQL KV    | ✕  | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Permission  | ✕  | -  | - | ✓  | ✓ | - | - | - |
+| Standard IO | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Subprocess  | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| System Info | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | - |
+| WebGPU      | ✕  | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
 
 - [**Ant**](https://antjs.org/): Supported.
   - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
@@ -143,6 +144,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
   - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
+  - Txiki does not have either synchronous process execution or native memory-related information exposure. All related fields are thus 0 until supported.
 - [Andromeda](https://tryandromeda.dev/): Postponed. Blocked by a lack of stablised runtime-native APIs.
 - [LLRT](https://github.com/awslabs/llrt): Postponed. Requires additional shims.
 - Generic browser: Async-only, postponed. Blocked by various fundamentally missing APIs, subject to runtime feature availability.

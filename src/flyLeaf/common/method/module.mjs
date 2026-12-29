@@ -41,5 +41,6 @@ export function toRelativePath(root, target) {
 };
 
 /** The input should be the pre-processed result.
-* @param {import("../../leaf.async/index.d.mts").LeafImportMap} imap */
+* @param {import("../../leaf.async/index.d.mts").LeafImportMap} imap
+* @returns {string|undefined} */
 export function resolveSpecifier(imap, specifier) {};

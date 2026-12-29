@@ -21,7 +21,6 @@ await (async function main() {
 	} else {
 		pathUrlObject = new URL(LeafInstance.args[0].replaceAll("/", "\\"));
 	};
-	console.info(LeafInstance);
 	LeafInstance._bell_setActive_(LeafInstance, self.Deno ?? self.Leaf ?? LeafInstance);
 	//console.debug(LeafInstance.mainModule);
 	LeafInstance._bell_setMainUrl_(`file://${pathUrlObject.pathname}`);

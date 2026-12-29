@@ -13,9 +13,9 @@ import LeafErrorsObject from "../common/class/error.mjs"
 export const errors = LeafErrorsObject;
 
 export * from "../common/util/permBaseAsync.mjs";
-//export * from "./env/index.mjs";
+export * from "./env/index.mjs";
 //export * from "./io/index.mjs";
 //export * from "./fs/index.mjs";
 //export * from "./process/index.mjs";
 
-//export * as _leaf_overlay_ from "./overlay/index.mjs";
+export * as _leaf_overlay_ from "./overlay/index.mjs";
