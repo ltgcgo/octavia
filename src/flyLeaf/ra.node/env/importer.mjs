@@ -79,7 +79,10 @@ export async function importNodeModule(specifier) {
 		const module = await importStatic(specifier);
 		if (module.default) return module.default
 		else return module;
-	} catch (err) {};
+	} catch (err) {
+		//console.error(`Error in importing module: "${specifier}"`);
+		//console.error(err);
+	};
 	try {
 		if (typeof self.require === "function") {
 			return require(specifier);

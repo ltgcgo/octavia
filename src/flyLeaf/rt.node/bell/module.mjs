@@ -8,15 +8,12 @@ import { importNodeModule } from "../../ra.node/env/importer.mjs";
 
 const NodeModule = await importNodeModule("node:module");
 
-/** The input should be the pre-processed result.
-* @param {import("../../leaf.async/index.d.mts").LeafImportMap} imap */
-export async function _bell_applyImportMap_(imap) {
+/** @type {import("../../leaf.async/index.d.mts").LeafImportMap|undefined} */
+let importMapObj = {};
+
+await (async () => {
 	if (!NodeModule) {
 		console.error("Custom module resolution is not available.");
-		return;
-	};
-	if (typeof imap !== "object") {
-		console.error("Import maps should not be blank.");
 		return;
 	};
 	if (typeof NodeModule.registerHooks !== "function") {
@@ -26,7 +23,8 @@ export async function _bell_applyImportMap_(imap) {
 	// https://nodejs.org/docs/latest-v24.x/api/module.html#synchronous-resolvespecifier-context-nextresolve
 	NodeModule.registerHooks({
 		"resolve": (specifier, environment, fallback) => {
-			const result = resolveSpecifier(imap, specifier);
+			//console.info(specifier);
+			const result = resolveSpecifier(importMapObj, specifier);
 			// The rejection mechanism needs to work without Belladonna as well.
 			switch (specifier) {
 				case "node:child_process":
@@ -41,6 +39,8 @@ export async function _bell_applyImportMap_(imap) {
 				case "path":
 				case "node:process":
 				case "process":
+				case "node:querystring":
+				case "querystring":
 				case "node:stream":
 				case "stream":
 				case "node:timers":
@@ -77,4 +77,14 @@ export async function _bell_applyImportMap_(imap) {
 			return fallback(specifier, environment);
 		}
 	});
+})();
+
+/** The input should be the pre-processed result.
+* @param {import("../../leaf.async/index.d.mts").LeafImportMap} imap */
+export async function _bell_applyImportMap_(imap) {
+	if (typeof imap !== "object") {
+		console.error("Import maps should not be blank.");
+		return;
+	};
+	importMapObj = imap;
 };
