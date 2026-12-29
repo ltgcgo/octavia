@@ -5,9 +5,9 @@
 "use strict";
 
 /** @param {string|URL} path  */
-export function fileUrlToPath(path) {
+export function fileUrlToPath(path, stripUrlScheme) {
 	if (typeof path === "string") {
-		if (path.toLowerCase().substring(0, 7) === "file://") {
+		if (stripUrlScheme && path.toLowerCase().substring(0, 7) === "file://") {
 			return path.substring(7);
 		} else {
 			return path;

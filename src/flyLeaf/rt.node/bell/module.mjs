@@ -29,10 +29,20 @@ await (async () => {
 			switch (specifier) {
 				case "node:child_process":
 				case "child_process":
+				case "node:events":
+				case "events":
 				case "node:fs":
 				case "fs":
+				case "node:http":
+				case "http":
+				case "node:http2":
+				case "http2":
+				case "node:https":
+				case "https":
 				case "node:module":
 				case "module":
+				case "node:net":
+				case "net":
 				case "node:os":
 				case "os":
 				case "node:path":

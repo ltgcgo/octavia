@@ -33,7 +33,7 @@ export const removeSignalListener = tjs.removeSignalListener;
 
 /** @param {string|URL} path */
 export const chdir = function (path) {
-	path = fileUrlToPath(path);
+	path = fileUrlToPath(path, true);
 	try {
 		tjs.chdir(path);
 	} catch (err) {
