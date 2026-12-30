@@ -12,10 +12,10 @@ import {
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
+import { outputIsPiped } from "../../common/method/process.mjs";
 import { toCmd } from "../../ra.node/error/translate.mjs";
 import { fromDenoModern } from "../../rt.node/process/translate.mjs";
 import {
-	outputIsPiped,
 	LeafToNodeIoMode
 } from "../../rt.node/process/common.mjs";
 import { toBunCmd } from "./transform.mjs";

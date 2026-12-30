@@ -233,7 +233,6 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		debugMode && console.debug(`Vergilius loaded: Ant.`);
 		const gatedProcess = getRestrictedView(NodeProcess, [
 			"cwd", // Child process cwd option crash
-			"env",
 			"nextTick"
 		], "process", false);
 		thisTarget.process = gatedProcess;

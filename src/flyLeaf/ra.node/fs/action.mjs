@@ -134,9 +134,13 @@ export async function remove(path, options) {
 		});
 	} catch (err) {
 		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(toFs("remove", err));
-		await NodeAsyncFs.rmdir(path, {
-			"recursive": options?.recursive ?? false
-		});
+		try {
+			await NodeAsyncFs.rmdir(path, {
+				"recursive": options?.recursive ?? false
+			});
+		} catch (err) {
+			throw(toFs("remove", err));
+		};
 	};
 };
 

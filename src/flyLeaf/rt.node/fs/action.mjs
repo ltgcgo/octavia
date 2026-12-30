@@ -155,9 +155,13 @@ export function removeSync(path, options) {
 		});
 	} catch (err) {
 		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(toFs("remove", err));
-		NodeFs.rmdirSync(path, {
-			"recursive": options?.recursive ?? false
-		});
+		try {
+			NodeFs.rmdirSync(path, {
+				"recursive": options?.recursive ?? false
+			});
+		} catch (err) {
+			throw(toFs("remove", err));
+		};
 	};
 };
 

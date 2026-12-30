@@ -142,8 +142,10 @@ Despite the documented support floor, unless your requirements state otherwise, 
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
 - [**Node.js**](https://nodejs.org): Supported
   - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Porffor**](https://porffor.dev/): Supported.
   - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
+  - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
   - Txiki does not have either synchronous process execution or native memory-related information exposure. All related fields are thus 0 until supported.
