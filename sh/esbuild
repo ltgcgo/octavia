@@ -9,10 +9,10 @@ if [ "${PREFER_RUNTIME}" == "" ]; then
 		export selectedRuntime="bun"
 	elif [ "$(command -v ant 2>/dev/null)" != "" ]; then
 		export selectedRuntime="ant"
-	#elif [ "$(command -v tjs 2>/dev/null)" != "" ]; then
-		#export selectedRuntime="tjs"
 	elif [ "$(command -v node 2>/dev/null)" != "" ]; then
 		export selectedRuntime="node"
+	elif [ "$(command -v tjs 2>/dev/null)" != "" ]; then
+		export selectedRuntime="tjs"
 	fi
 else
 	export selectedRuntime="${PREFER_RUNTIME}"
@@ -32,6 +32,9 @@ case "$selectedRuntime" in
 		;;
 	"node")
 		node --import "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		;;
+	"tjs")
+		tjs run --preload "./src/flyLeaf/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	*)
 		echo "No supported JS runtime is found."

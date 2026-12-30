@@ -83,16 +83,22 @@ export const guessArch = async function (spawn, stdoutText, getEnv) {
 		typeof stdoutText !== "function"
 	) return "unknown";
 	try {
-		const dataSheetQuery = toLtgcArch(await stdoutText(
+		const queryText = await stdoutText(
 			await spawn("uname", ["-m"])
-		));
+		);
+		const dataSheetQuery = toLtgcArch(queryText);
+		//console.debug(queryText, dataSheetQuery);
 		if (typeof dataSheetQuery === "string") return dataSheetQuery;
-	} catch (err) {};
+	} catch (err) {
+		console.error(err);
+	};
 	if (typeof getEnv === "function") {
 		try {
 			const dataSheetQuery = toLtgcArch(getEnv("PROCESSOR_ARCHITECTURE"));
 			if (typeof dataSheetQuery === "string") return dataSheetQuery;
-		} catch (err) {};
+		} catch (err) {
+			//console.error(err);
+		};
 	};
 	const pwshArgs = ["-Command", "[Console]::WriteLine([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"];
 	try {
@@ -100,12 +106,16 @@ export const guessArch = async function (spawn, stdoutText, getEnv) {
 			await spawn("powershell.exe", pwshArgs)
 		));
 		if (typeof dataSheetQuery === "string") return dataSheetQuery;
-	} catch (err) {};
+	} catch (err) {
+		//console.error(err);
+	};
 	try {
 		const dataSheetQuery = toLtgcArch(await stdoutText(
 			await spawn("pwsh.exe", pwshArgs)
 		));
 		if (typeof dataSheetQuery === "string") return dataSheetQuery;
-	} catch (err) {};
+	} catch (err) {
+		//console.error(err);
+	};
 	return "unknown";
 };

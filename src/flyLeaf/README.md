@@ -135,15 +135,17 @@ Despite the documented support floor, unless your requirements state otherwise, 
 
 - [**Ant**](https://antjs.org/): Supported.
   - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported
-  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - Non-whitelisted `node:*`, `npm:*` and bare NPM specifier imports are blocked entirely.
+  - Certain optional packages for Node.js like `npm:ws` are not needed.
 - [**Bun**](https://bun.sh/): Supported.
+  - Certain optional packages for Node.js like `npm:ws` are not needed.
 - [**Deno**](https://deno.land/): Supported.
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
 - [**Node.js**](https://nodejs.org): Supported
-  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - Non-whitelisted `node:*`, `npm:*` and bare NPM specifier imports are blocked entirely.
   - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
-- [**Porffor**](https://porffor.dev/): Supported.
+- [**Porffor**](https://porffor.dev/): WIP.
   - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
   - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
