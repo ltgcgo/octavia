@@ -13,6 +13,8 @@ import {
 export * from "./env.mjs";
 
 import { importTxikiModule } from "./importer.mjs";
+import { toEnv } from "../error/translate.mjs";
+import { VersionExtract } from "../../common/class/matchers.mjs";
 const TxikiPath = await importTxikiModule("tjs:path");
 
 export const addSignalListener = tjs.addSignalListener;
@@ -31,13 +33,44 @@ export const pid = tjs.pid;
 export const ppid = tjs.ppid;
 export const removeSignalListener = tjs.removeSignalListener;
 
+const releaseString = await (async () => {
+	try {
+		const test = tjs.spawn([
+			"cmd.exe",
+			"/d", "/c", "ver"
+		], {
+			"stdin": "ignore",
+			"stdout": "pipe",
+			"stderr": "pipe"
+		});
+		const exitStatus = await test.wait();
+		if (exitStatus.exit_status !== 0) throw(exitStatus);
+		const matchVersion = VersionExtract.exec(await test.stdout.text()).groups;
+		if (matchVersion.version?.length > 0) return matchVersion.version;
+		throw("Not Windows.");
+	} catch (err) {};
+	try {
+		const test = tjs.spawn([
+			"uname", "-r"
+		], {
+			"stdin": "ignore",
+			"stdout": "pipe",
+			"stderr": "pipe"
+		});
+		const exitStatus = await test.wait();
+		if (exitStatus.exit_status !== 0) throw(exitStatus);
+		return (await test.stdout.text()).replaceAll("\n", "");
+	} catch (err) {};
+	return "unknown";
+})();
+
 /** @param {string|URL} path */
 export const chdir = function (path) {
 	path = fileUrlToPath(path, true);
 	try {
 		tjs.chdir(path);
 	} catch (err) {
-		throw(err); // Translator later.
+		throw(toEnv("chdir", err, path)); // Translator later.
 	};
 };
 export const cwd = function () {
@@ -66,8 +99,7 @@ export const memoryUsage = function () {
 	});
 };
 export const osRelease = function () {
-	// Needs a OS release string retriever via subprocess spawning.
-	return "unknown";
+	return releaseString;
 };
 export const osUptime = function () {
 	return tjs.system.uptime;

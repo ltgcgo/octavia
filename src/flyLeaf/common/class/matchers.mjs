@@ -12,5 +12,5 @@ export const StackLineMatcher = /^\s+at(\s(?<async>async))?(\s(?<new>new))?\s((?
 export const NavigatorExtract = /(^|[ ]+)(?<name>(\w|\d|[.])+)\/(?<version>(\d|\w|[\-_])+([. ](\d|\w|[\-_])+)*)?( \((?<descriptor>(\w|\d|[ .:;\-_])+)\))?/m;
 export const SysMemLinuxLines = /^(?<field>[\w\d()]+):[ \t]+(?<value>\d+)([ \t]+(?<unit>[\w]+))?$/gm;
 export const TargetExtractLLVM = /^(?<arch>(\w|\d|[_])+)-(?<vendor>(\w|\d|[_])+)-(?<os>(\w|\d|[_])+)(-(?<env>(\w|\d|[_\-])+))?/m;
-export const VersionExtract = /[ v]?(?<version>\d+\.\d+(\.\d+)?)[ ]?/g;
+export const VersionExtract = /[ v]?(?<version>\d+\.\d+(\.\d+)?)[ ]?/gm;
 export const WindowsPosixTest = /(cygwin|msys|mingw32|mingw64)_nt-\d{1,2}/i;

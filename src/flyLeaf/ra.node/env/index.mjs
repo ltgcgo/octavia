@@ -51,7 +51,7 @@ export function addSignalListener(signal, handler) {
 };
 /** @param {string|URL} folder*/
 export function chdir(folder) {
-	switch (folder.constructor) {
+	switch (folder?.constructor) {
 		case URL: {
 			folder = folder.href;
 			break;

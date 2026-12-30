@@ -21,6 +21,8 @@ import type {
 export type LeafStdIoMode = "inherit"|"piped"|"null";
 /** Node.js equivalents. Required for implementing the Node.js-compatible backends. */
 export type NodeStdIoMode = "inherit"|"pipe"|"ignore";
+/** Txiki.js equivalents. Required for implementing the Txiki.js backend. */
+export type TxikiStdIoMode = "inherit"|"pipe"|"ignore";
 /** How each child process was run. */
 export type LeafRunTypes = "output"|"spawn";
 

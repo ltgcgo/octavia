@@ -105,7 +105,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 
 | S | A | Runtime | `backend` | `engine` | Support floor |
 | - | - | ------- | --------- | -------- | ------------- |
-| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 17.2+ |
+| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 18.0+ |
 | ✓ | ✓ | Bun | `Bun` | `JavaScriptCore` | 1.0+ |
 | ✓ | ✓ | Deno | `Deno` | `V8` | 1.35+ |
 | ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ |
