@@ -15,8 +15,9 @@ import {
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
+import { outputIsPiped } from "../../common/method/process.mjs";
 import { fromDenoModern } from "./translate.mjs";
-import { assertCommandSync, outputIsPiped } from "./common.mjs";
+import { assertCommandSync } from "./common.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";

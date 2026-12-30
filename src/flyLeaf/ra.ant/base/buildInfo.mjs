@@ -4,8 +4,8 @@
 
 "use strict";
 
-import LeafBuildInfo from "../common/class/buildInfo.mjs";
-import { TargetExtractLLVM } from "../common/class/matchers.mjs";
+import LeafBuildInfo from "../../common/class/buildInfo.mjs";
+import { TargetExtractLLVM } from "../../common/class/matchers.mjs";
 
 const antBuild = TargetExtractLLVM.exec(Ant.target ?? "")?.groups;
 export const build = new LeafBuildInfo(

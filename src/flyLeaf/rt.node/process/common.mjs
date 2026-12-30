@@ -23,11 +23,6 @@ stdioModeMap.set("piped", "pipe");
 
 export const stdioDefault = getTranslatedDefault(stdioModeMap);
 
-export const outputIsPiped = (value) => {
-	if (value == null || value == "piped") return true;
-	return false;
-};
-
 /** @satisfies {Record<import("../../leaf.full/index.d.mts").NodeStdIoMode, import("../../leaf.full/index.d.mts").LeafStdIoMode>} */
 export const LeafFromNodeIoMode = {
 	"inherit": "inherit",

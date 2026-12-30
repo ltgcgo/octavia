@@ -6,7 +6,7 @@
 import "../vergilius/init.mjs";
 
 export * from "../common/constant/index.mjs";
-export * from "../ra.porffor/version.mjs";
+export * from "../ra.porffor/base/version.mjs";
 export * from "../ra.node/buildInfo.mjs";
 
 import LeafErrorsObject from "../common/class/error.mjs"

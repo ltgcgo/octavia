@@ -4,6 +4,12 @@
 
 "use strict";
 
+/** @param {import("../../leaf.full/index.d.mts").LeafStdIoMode?} value */
+export const outputIsPiped = function (value) {
+	if (value == null || value === "piped") return true;
+	return false;
+};
+
 /** `1` contains `"output"` defaults, and `0` `"spawn"` defaults.
 * @template {string} T
 * @param {Map<import("../../leaf.full/index.d.mts").LeafStdIoMode, T>} map

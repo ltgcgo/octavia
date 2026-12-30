@@ -21,9 +21,9 @@ export const exit = tjs.exit; // Exit code writing via `Deno.exitCode` is not po
 export const mainModule = (() => {
 	const provided = tjs.args[2];
 	if (typeof provided !== "string") {
-		return `${tjs.cwd}${TxikiPath.sep}$deno$repl.mts`;
+		return `file:///${tjs.cwd}${TxikiPath.sep}$deno$repl.mts`.replace("////", "///");
 	} else {
-		return TxikiPath.join(tjs.cwd, provided);
+		return `file:///${TxikiPath.join(tjs.cwd, provided)}`.replace("////", "///");
 	};
 })();
 export const noColor = tjs.env["NO_COLOR"]?.length > 0;

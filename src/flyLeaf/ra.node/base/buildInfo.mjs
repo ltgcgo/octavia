@@ -4,9 +4,9 @@
 
 "use strict";
 
-import LeafBuildInfo from "../common/class/buildInfo.mjs";
+import LeafBuildInfo from "../../common/class/buildInfo.mjs";
 
-import { importNodeModule } from "./env/importer.mjs";
+import { importNodeModule } from "../env/importer.mjs";
 const NodeProcess = await importNodeModule("node:process");
 
 const instanceReport = NodeProcess.report?.getReport(); // Porffor alpha 25 does not support `process.report`.

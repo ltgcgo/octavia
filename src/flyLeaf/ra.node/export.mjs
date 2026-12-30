@@ -6,8 +6,8 @@
 import "../vergilius/init.mjs";
 
 export * from "../common/constant/index.mjs";
-export * from "./version.mjs";
-export * from "./buildInfo.mjs";
+export * from "./base/version.mjs";
+export * from "./base/buildInfo.mjs";
 
 import LeafErrorsObject from "../common/class/error.mjs"
 export const errors = LeafErrorsObject;

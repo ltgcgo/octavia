@@ -4,8 +4,8 @@
 
 "use strict";
 
-import { NavigatorExtract } from "../common/class/matchers.mjs";
-import LeafVersion from "../common/class/version.mjs";
+import { NavigatorExtract } from "../../common/class/matchers.mjs";
+import LeafVersion from "../../common/class/version.mjs";
 
 export const version = new LeafVersion(self.process?.versions);
 version.backend = "Porffor";

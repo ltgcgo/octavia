@@ -5,8 +5,8 @@
 "use strict";
 
 export * from "../common/constant/index.mjs";
-export * from "../ra.ant/version.mjs";
-export * from "../ra.ant/buildInfo.mjs";
+export * from "../ra.ant/base/version.mjs";
+export * from "../ra.ant/base/buildInfo.mjs";
 
 import LeafErrorsObject from "../common/class/error.mjs"
 export const errors = LeafErrorsObject;
