@@ -14,11 +14,11 @@ let importMapObj = {};
 
 await (async () => {
 	if (!NodeModule) {
-		console.error("Custom module resolution is not available.");
+		console.error("Custom module resolution is not available. Skipping hook registration.");
 		return;
 	};
 	if (typeof NodeModule.registerHooks !== "function") {
-		console.error("Resolution hooks are not available.");
+		console.error("Resolution hooks are not available. Skipping hook registration.");
 		return;
 	};
 	// https://nodejs.org/docs/latest-v24.x/api/module.html#synchronous-resolvespecifier-context-nextresolve
@@ -28,48 +28,49 @@ await (async () => {
 			const result = resolveSpecifier(importMapObj, specifier);
 			// The rejection mechanism needs to work without Belladonna as well.
 			switch (specifier) {
-				case "node:buffer":
-				case "buffer":
+				//case "buffer":
+				//case "node:buffer":
+				//case "child_process":
 				case "node:child_process":
-				case "child_process":
-				case "node:crypto":
-				case "crypto":
-				case "node:events":
-				case "events":
+				//case "crypto":
+				//case "node:crypto":
+				//case "events":
+				//case "node:events":
+				//case "fs":
 				case "node:fs":
-				case "fs":
+				//case "http":
 				case "node:http":
-				case "http":
+				//case "http2":
 				case "node:http2":
-				case "http2":
+				//case "https":
 				case "node:https":
-				case "https":
+				//case "module":
 				case "node:module":
-				case "module":
+				//case "net":
 				case "node:net":
-				case "net":
+				//case "os":
 				case "node:os":
-				case "os":
+				//case "path":
 				case "node:path":
-				case "path":
+				//case "process":
 				case "node:process":
-				case "process":
+				//case "querystring":
 				case "node:querystring":
-				case "querystring":
+				//case "stream":
 				case "node:stream":
-				case "stream":
+				//case "timers":
 				case "node:timers":
-				case "timers":
+				//case "tls":
 				case "node:tls":
-				case "tls":
+				//case "tty":
 				case "node:tty":
-				case "tty":
+				//case "url":
 				case "node:url":
-				case "url":
+				//case "util":
 				case "node:util":
-				case "util":
-				case "node:zlib":
-				case "zlib": {
+				//case "zlib":
+				//case "node:zlib":
+				{
 					break;
 				};
 				case "npm:ws":
@@ -80,16 +81,18 @@ await (async () => {
 					break;
 				};
 				default: {
-					if (
-						!(NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0) &&
-						BannedImports.test(specifier) &&
-						!result
-					) {
-						const colonPos = specifier.indexOf(":");
-						if (colonPos > -1) {
-							throw(new TypeError(`Unsupported scheme "${specifier.substring(0, colonPos)}" for module "${specifier}". Supported schemes:\n - "data"\n - "file"\n - "jsr"`));
-						} else {
-							throw(new TypeError(`Import "${specifier}" not a dependency and not in import map from "${self.Deno?.mainModule ?? "<unknown>"}"`));
+					if (NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0) {
+						if (specifier.indexOf("npm:") === 0) {
+							specifier = specifier.substring(4);
+						};
+					} else {
+						if (BannedImports.test(specifier) && !result) {
+							const colonPos = specifier.indexOf(":");
+							if (colonPos > -1) {
+								throw(new TypeError(`Unsupported scheme "${specifier.substring(0, colonPos)}" for module "${specifier}". Supported schemes:\n - "data"\n - "file"\n - "jsr"`));
+							} else {
+								throw(new TypeError(`Import "${specifier}" not a dependency and not in import map from "${self.Deno?.mainModule ?? "<unknown>"}"`));
+							};
 						};
 					};
 				};
