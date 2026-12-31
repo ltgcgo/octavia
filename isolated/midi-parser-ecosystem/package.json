@@ -17,15 +17,16 @@
 		"url": "git+https://github.com/ltgcgo/octavia.git"
 	},
 	"keywords": [
-		"deno", "denoland", "bun js",
-		"midi", "midi parser", "octavia", "micc",
+		"deno", "denoland",
+		"midi", "midi parser", "midi file", "smf",
+		"octavia", "micc",
 		"colxi", "midi parser js"
 	],
 	"engines": {
-		"node": ">=18.0.0"
+		"node": ">=20.0.0"
 	},
 	"os": ["linux", "android", "darwin", "windows"],
-	"cpu": ["x64", "arm64"],
+	"cpu": ["x64", "arm64", "riscv64"],
 	"files": [
 		"**.md",
 		"**.mjs",

@@ -51,8 +51,11 @@ jobs:
       - name: Publish shims
         run: "./shx publishShim"
         env:
+          ANT_AUTH_TOKEN: ${{ secrets.TOKEN_PUBLISH_ANT }}
           CODEBERG_AUTH_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+          CODEFLOE_AUTH_TOKEN: ${{ secrets.TOKEN_PUBLISH_CODEFLOE }}
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HORSIECODE_AUTH_TOKEN: ${{ secrets.TOKEN_PUBLISH_HORSIECODE }}
           NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Upload generated Node bundles
         uses: actions/upload-artifact@v7
