@@ -9,6 +9,8 @@ import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeModule = await importNodeModule("node:module");
 const NodeProcess = await importNodeModule("node:process");
 
+const exemptPaths = /\/node_modules\/ws\/lib\/[\w\d_\-]+\.[cm]?js$/m;
+
 /** @type {import("../../leaf.async/index.d.mts").LeafImportMap|undefined} */
 let importMapObj = {};
 
@@ -26,49 +28,28 @@ await (async () => {
 		"resolve": (specifier, environment, fallback) => {
 			//console.info(specifier);
 			const result = resolveSpecifier(importMapObj, specifier);
-			// The rejection mechanism needs to work without Belladonna as well.
+			// The rejection mechanism needs to work without Belladonna as well. Fly Leaf should always use the `node:*` import scheme instead of bare imports.
 			switch (specifier) {
-				//case "buffer":
 				//case "node:buffer":
-				//case "child_process":
 				case "node:child_process":
-				//case "crypto":
 				//case "node:crypto":
-				//case "events":
 				//case "node:events":
-				//case "fs":
 				case "node:fs":
-				//case "http":
 				case "node:http":
-				//case "http2":
 				case "node:http2":
-				//case "https":
 				case "node:https":
-				//case "module":
 				case "node:module":
-				//case "net":
 				case "node:net":
-				//case "os":
 				case "node:os":
-				//case "path":
 				case "node:path":
-				//case "process":
 				case "node:process":
-				//case "querystring":
 				case "node:querystring":
-				//case "stream":
 				case "node:stream":
-				//case "timers":
 				case "node:timers":
-				//case "tls":
 				case "node:tls":
-				//case "tty":
 				case "node:tty":
-				//case "url":
 				case "node:url":
-				//case "util":
 				case "node:util":
-				//case "zlib":
 				//case "node:zlib":
 				{
 					break;
@@ -81,7 +62,10 @@ await (async () => {
 					break;
 				};
 				default: {
-					if (NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0) {
+					if (
+						NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0 ||
+						exemptPaths.test(environment?.parentURL?.replaceAll("\\", "/"))
+					) {
 						if (specifier.indexOf("npm:") === 0) {
 							specifier = specifier.substring(4);
 						};
