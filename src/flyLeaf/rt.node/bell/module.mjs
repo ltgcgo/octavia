@@ -2,7 +2,7 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
-import { BannedImports } from "../../common/class/matchers.mjs";
+import { BannedImports, BannedImportsMore } from "../../common/class/matchers.mjs";
 import { resolveSpecifier } from "../../common/method/module.mjs";
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
 
@@ -70,7 +70,12 @@ await (async () => {
 							specifier = specifier.substring(4);
 						};
 					} else {
-						if (BannedImports.test(specifier) && !result) {
+						if (
+							(
+								BannedImports.test(specifier) ||
+								BannedImportsMore.test(specifier)
+							) && !result
+						) {
 							const colonPos = specifier.indexOf(":");
 							if (colonPos > -1) {
 								throw(new TypeError(`Unsupported scheme "${specifier.substring(0, colonPos)}" for module "${specifier}". Supported schemes:\n - "data"\n - "file"\n - "jsr"`));
